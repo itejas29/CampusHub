@@ -200,9 +200,19 @@ and each is enforced in one place.
   QA-15). Assigning a new mentor retires the old assignment, which stays as
   inactive history; a partial unique index (migration 0019) refuses a second
   active row. Never create a `MentorAssignment` outside that service.
-- **The HoD reads their department and changes nothing** (`scope.oversees`).
-  Read routes may admit them; a write route must still ask `coordinates()`,
-  which an HoD never satisfies.
+- **The HoD reads their department, and runs only the modules nobody
+  coordinates** (`scope.oversees`, `scope.acting_seats`). Decided by the project
+  owner on 27 Oct 2026: removing the last coordinator used to stop the module.
+  Now, while a department has no current Coordinator for a module (an
+  institution-wide one counts; a Mentor does not), its HoD acts as that
+  coordinator — computed on every `coordinates()` check, **never stored**, so
+  appointing anyone ends it. An acting HoD gets exactly what an appointment
+  would: the same scope, and for an internship seat the internship
+  coordinator's permissions (`scope.acting_permissions`, honoured by
+  `require_permission` and `/auth/me`). Read routes may admit any HoD; a write
+  route must still ask `coordinates()`, which an HoD satisfies only for an
+  empty seat in their own department. The HoD is notified when a seat falls to
+  them (`scope.notify_if_seat_falls_to_hod`).
 
 ### One elective family, one department
 
