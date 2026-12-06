@@ -1,0 +1,1 @@
+spike-200-shedding-40 VU= 200 req=  1085 rps=   14.9 err=61.66% p50=1094.8 p95=8367.6 p99=12421.7 (non-login p95=7470.4) cpu_max=0 rss=0MB pg_conn=32 locks=0 ops={'event registrations': 7, 'preference lists saved': 3}

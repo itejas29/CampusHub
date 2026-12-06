@@ -1,0 +1,339 @@
+{
+ "label": "ramp-10",
+ "virtual_users": 10,
+ "duration_s": 60,
+ "ramp_s": 10.0,
+ "think_time_mean_s": 1.0,
+ "elapsed_s": 75.7,
+ "requests": 563,
+ "throughput_rps": 7.4,
+ "error_rate_pct": 0.0,
+ "latency_ms_all": {
+  "p50": 85.5,
+  "p90": 373.7,
+  "p95": 482.8,
+  "p99": 695.9,
+  "max": 1062.9
+ },
+ "latency_ms_excluding_login": {
+  "p50": 81.2,
+  "p95": 445.2,
+  "p99": 601.7
+ },
+ "per_endpoint": {
+  "WRITE event registration": {
+   "n": 7,
+   "p50": 111.3,
+   "p95": 429.2,
+   "p99": 429.2,
+   "mean": 157.2
+  },
+  "announcements": {
+   "n": 24,
+   "p50": 64.0,
+   "p95": 120.2,
+   "p99": 229.7,
+   "mean": 72.8
+  },
+  "events": {
+   "n": 39,
+   "p50": 67.3,
+   "p95": 324.5,
+   "p99": 446.8,
+   "mean": 89.5
+  },
+  "faculty dashboard": {
+   "n": 15,
+   "p50": 283.5,
+   "p95": 620.8,
+   "p99": 620.8,
+   "mean": 316.3
+  },
+  "faculty score": {
+   "n": 15,
+   "p50": 208.4,
+   "p95": 292.2,
+   "p99": 292.2,
+   "mean": 193.1
+  },
+  "internships": {
+   "n": 24,
+   "p50": 101.7,
+   "p95": 177.2,
+   "p99": 422.6,
+   "mean": 106.5
+  },
+  "login": {
+   "n": 10,
+   "p50": 704.7,
+   "p95": 1062.9,
+   "p99": 1062.9,
+   "mean": 702.3
+  },
+  "mentor meetings": {
+   "n": 33,
+   "p50": 52.7,
+   "p95": 98.3,
+   "p99": 128.5,
+   "mean": 53.0
+  },
+  "my electives": {
+   "n": 26,
+   "p50": 48.4,
+   "p95": 107.0,
+   "p99": 304.0,
+   "mean": 61.1
+  },
+  "my internship": {
+   "n": 21,
+   "p50": 65.3,
+   "p95": 436.7,
+   "p99": 462.9,
+   "mean": 103.8
+  },
+  "my internship students": {
+   "n": 15,
+   "p50": 374.3,
+   "p95": 592.0,
+   "p99": 592.0,
+   "mean": 395.9
+  },
+  "notifications": {
+   "n": 167,
+   "p50": 36.5,
+   "p95": 110.7,
+   "p99": 381.1,
+   "mean": 49.0
+  },
+  "student dashboard": {
+   "n": 167,
+   "p50": 206.0,
+   "p95": 564.6,
+   "p99": 629.0,
+   "mean": 254.2
+  }
+ },
+ "errors": {},
+ "business_operations": {
+  "event registrations": 7
+ },
+ "resources": {
+  "server_cpu_pct_max": 0,
+  "server_rss_mb_max": 0,
+  "pg_connections_max": 11,
+  "pg_active_max": 1,
+  "pg_lock_waits_max": 0,
+  "samples": [
+   {
+    "t": 1796579770.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579772.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579774.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579777.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579779.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579781.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579784.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579786.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579789.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579791.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579793.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579796.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579798.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579801.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579803.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579805.7,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579808.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579810.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579812.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579815.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579817.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579820.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579822.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579824.7,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579827.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579829.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579831.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 7,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579834.4,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 11,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579836.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 11,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579839.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 11,
+    "pg_lock_waits": 0
+   }
+  ]
+ }
+}
