@@ -27,6 +27,28 @@ _JSON_CSP = (b"content-security-policy", b"default-src 'none'; frame-ancestors '
 _HSTS = (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
 
 
+#: Room for the form fields and boundaries around the largest allowed file.
+_FORM_OVERHEAD = 1024 * 1024
+
+
+def _declared_length(scope) -> int | None:
+    for name, value in scope.get("headers", []):
+        if name == b"content-length":
+            try:
+                return int(value)
+            except ValueError:
+                return None
+    return None
+
+
+async def _refuse(send, status: int, code: str, message: str) -> None:
+    body = json.dumps({"error": {"code": code, "message": message}}).encode()
+    await send({"type": "http.response.start", "status": status,
+                "headers": [(b"content-type", b"application/json"),
+                            (b"content-length", str(len(body)).encode()), *_BASE_HEADERS]})
+    await send({"type": "http.response.body", "body": body})
+
+
 class HardeningMiddleware:
     def __init__(self, app):
         self.app = app
@@ -37,13 +59,18 @@ class HardeningMiddleware:
 
         raw = scope.get("query_string", b"").lower() + scope.get("raw_path", b"").lower()
         if b"%00" in raw or b"\x00" in raw or "\x00" in scope.get("path", ""):
-            body = json.dumps({"error": {"code": "bad_request",
-                                         "message": "The request contains an invalid character."}}).encode()
-            await send({"type": "http.response.start", "status": 400,
-                        "headers": [(b"content-type", b"application/json"),
-                                    (b"content-length", str(len(body)).encode()), *_BASE_HEADERS]})
-            await send({"type": "http.response.body", "body": body})
-            return
+            return await _refuse(send, 400, "bad_request",
+                                 "The request contains an invalid character.")
+
+        # A body larger than any upload the portal accepts is refused before it
+        # is read: uploads were read whole into memory and only then measured
+        # against MAX_UPLOAD_SIZE_MB, so one huge request could exhaust memory
+        # (QA Phase G; the multipart-parsing advisories fixed only in Starlette 1.x).
+        declared = _declared_length(scope)
+        if declared is not None and declared > settings.max_upload_bytes + _FORM_OVERHEAD:
+            return await _refuse(send, 413, "payload_too_large",
+                                 f"That is larger than the {settings.MAX_UPLOAD_SIZE_MB} MB "
+                                 "the portal accepts.")
 
         async def send_with_headers(message):
             if message["type"] == "http.response.start":

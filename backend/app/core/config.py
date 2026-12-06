@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     #: Requests running at once before new ones are answered 503 (0 = no
     #: limit). Choose it from the staging load test.
     MAX_IN_FLIGHT_REQUESTS: int = 0
+    #: Per user, per 10 minutes (core/rate_limit.py; 0 = no limit): stored
+    #: uploads, and CSV exports / sheet imports. Generous — a person working
+    #: normally never meets them.
+    UPLOADS_PER_10_MIN: int = 60
+    EXPORTS_PER_10_MIN: int = 30
 
     # --- auth ---------------------------------------------------------------
     SECRET_KEY: str = _DEV_SECRET

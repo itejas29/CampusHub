@@ -332,6 +332,16 @@ def login(api, world):
 
 
 @pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """Upload and export counts are per process: start every test at zero."""
+    from app.core.rate_limit import limiter
+
+    limiter.clear()
+    yield
+    limiter.clear()
+
+
+@pytest.fixture(autouse=True)
 def local_storage(tmp_path, monkeypatch):
     """Stored files go to a fresh folder for this test only — every test.
 

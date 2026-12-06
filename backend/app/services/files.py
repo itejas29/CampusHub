@@ -136,6 +136,10 @@ async def save_upload(
     category: FileCategory = FileCategory.OTHER,
     uploaded_by: User | None = None,
 ) -> StoredFile:
+    if uploaded_by is not None:
+        from app.core.rate_limit import check_upload
+
+        check_upload(uploaded_by.id)   # every stored upload passes here (QA Phase G)
     content_type = upload.content_type or "application/octet-stream"
     if content_type not in ALLOWED_CONTENT_TYPES:
         raise ValidationError(

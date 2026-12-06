@@ -19,6 +19,7 @@ from app.core.deps import (
 from app.core.errors import (
     BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError, ValidationError,
 )
+from app.core.rate_limit import ExportLimit
 from app.core.rbac import P
 from app.db.locking import locked
 from app.models.enums import (
@@ -527,7 +528,7 @@ def get_program(program_id: int, db: DbSession, user: CurrentUser) -> Internship
     return _program_out(db, program, student)
 
 
-@router.get("/programs/{program_id}/export")
+@router.get("/programs/{program_id}/export", dependencies=[ExportLimit])
 def export_program_enrollments_csv(
     program_id: int, db: DbSession, user: CurrentUser,
 ) -> Response:

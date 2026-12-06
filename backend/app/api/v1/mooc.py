@@ -15,6 +15,7 @@ from app.core.deps import CurrentStudent, CurrentUser, DbSession, require_permis
 from app.core.errors import (
     BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError, ValidationError,
 )
+from app.core.rate_limit import ExportLimit
 from app.core.rbac import P, has_permission
 from app.models.academics import (
     Course, CourseOffering, Curriculum, CurriculumComponent, MoocRegistration, MoocRound,
@@ -597,7 +598,8 @@ def add_round_course(round_id: int, payload: MoocCourseIn, db: DbSession,
     return _course_out(course, 0)
 
 
-@router.post("/admin/rounds/{round_id}/courses/import", response_model=MoocImportResult)
+@router.post("/admin/rounds/{round_id}/courses/import", response_model=MoocImportResult,
+             dependencies=[ExportLimit])
 async def import_round_courses(round_id: int, db: DbSession, user: CurrentUser,
                                file: UploadFile = File(...)) -> MoocImportResult:
     """Read the department's sheet (.xlsx or .csv) onto the list."""
@@ -705,7 +707,7 @@ def remind_round(round_id: int, db: DbSession, user: CurrentUser) -> MoocRemindR
     return MoocRemindResult(notified=notified)
 
 
-@router.get("/admin/rounds/{round_id}/export")
+@router.get("/admin/rounds/{round_id}/export", dependencies=[ExportLimit])
 def export_round(round_id: int, db: DbSession,
                  user: User = Depends(_coordinator_or_hod)) -> StreamingResponse:
     round_ = _get_round(db, round_id)

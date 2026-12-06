@@ -21,6 +21,7 @@ from app.core.errors import (
     BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError,
     ValidationError,
 )
+from app.core.rate_limit import ExportLimit
 from app.core.rbac import P
 from app.models.academics import (
     Course, CourseOffering, CourseSection, Curriculum, CurriculumComponent,
@@ -616,7 +617,7 @@ def component_allocations(
     return [_allocation_out(db, a) for a in rows]
 
 
-@router.get("/admin/allocations/export")
+@router.get("/admin/allocations/export", dependencies=[ExportLimit])
 def export_allocations_csv(
     component_id: int, db: DbSession,
     user: User = Depends(_manages_electives),
