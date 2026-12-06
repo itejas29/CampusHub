@@ -177,7 +177,10 @@ jobs:
             backend/alembic-check.log
 
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest became 26.04, where Playwright 1.56 has no Chromium
+    # build ("Playwright does not support chromium on ubuntu26.04-x64"). Move to
+    # ubuntu-latest together with a Playwright upgrade.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       E2E_BROWSER_CHANNEL: ""          # Playwright's own Chromium, not an installed Chrome
