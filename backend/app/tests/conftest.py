@@ -329,3 +329,21 @@ def login(api, world):
         return {"Authorization": f"Bearer {token}"}
 
     return _login
+
+
+@pytest.fixture(autouse=True)
+def local_storage(tmp_path, monkeypatch):
+    """Stored files go to a fresh folder for this test only — every test.
+
+    `get_storage()` is cached, so changing `LOCAL_STORAGE_DIR` alone left the
+    backend of whichever test called it first, and tests that upload without
+    asking wrote into the real `./uploads` of whatever machine ran the suite (a
+    developer's container). Clearing the cache on both sides keeps each test in
+    its own folder."""
+    from app.core.config import settings
+    from app.storage import get_storage
+
+    monkeypatch.setattr(settings, "LOCAL_STORAGE_DIR", str(tmp_path))
+    get_storage.cache_clear()
+    yield tmp_path
+    get_storage.cache_clear()

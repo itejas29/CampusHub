@@ -12,7 +12,6 @@ import datetime as dt
 
 from sqlalchemy import select
 
-from app.core.config import settings
 from app.models.community import Club, ClubMember, Event
 from app.models.enums import EventStatus
 from app.models.system import AuditLog
@@ -70,8 +69,7 @@ def test_marking_interest_in_an_event_is_audited(api, db, world, login):
     assert audited(db, "event_interest", world.student_a.user.id)
 
 
-def test_uploading_a_file_is_audited(api, db, world, login, tmp_path, monkeypatch):
-    monkeypatch.setattr(settings, "LOCAL_STORAGE_DIR", str(tmp_path))
+def test_uploading_a_file_is_audited(api, db, world, login, local_storage):
     response = api.post("/api/v1/files", headers=login(world.student_a.email),
                         files={"file": ("report.pdf", PDF, "application/pdf")})
     assert response.status_code == 201, response.text
