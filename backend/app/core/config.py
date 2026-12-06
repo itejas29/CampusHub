@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     DB_STATEMENT_TIMEOUT_MS: int = 30_000
     #: The longest a request waits for a database connection, in seconds.
     DB_POOL_TIMEOUT_S: int = 30
+    #: Connections per process: kept open, and extra under load. Every worker
+    #: process has its own pool, so the database sees workers × (both): size
+    #: them together against the plan's connection limit (QA Phase F).
+    DB_POOL_SIZE: int = 10
+    DB_MAX_OVERFLOW: int = 20
     #: Requests running at once before new ones are answered 503 (0 = no
     #: limit). Choose it from the staging load test.
     MAX_IN_FLIGHT_REQUESTS: int = 0

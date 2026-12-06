@@ -11,7 +11,8 @@ def engine_options(url: str, *, statement_timeout_ms: int | None = None) -> dict
     """Pool and per-connection limits (QA-18). On PostgreSQL every connection
     carries `statement_timeout`, so a runaway query is cancelled by the server
     rather than holding a connection while requests queue behind it."""
-    options: dict = {"pool_pre_ping": True, "pool_size": 10, "max_overflow": 20,
+    options: dict = {"pool_pre_ping": True, "pool_size": settings.DB_POOL_SIZE,
+                     "max_overflow": settings.DB_MAX_OVERFLOW,
                      "pool_timeout": settings.DB_POOL_TIMEOUT_S, "echo": False}
     timeout = (settings.DB_STATEMENT_TIMEOUT_MS if statement_timeout_ms is None
                else statement_timeout_ms)

@@ -139,3 +139,14 @@ def test_postgres_cancels_a_statement_that_runs_too_long():
         assert is_statement_timeout(caught.value)
     finally:
         engine.dispose()
+
+
+def test_the_pool_is_sized_by_settings_and_defaults_are_unchanged(monkeypatch):
+    """Each worker process has its own pool, so pool and workers are sized
+    together against the database's connection limit (QA Phase F)."""
+    defaults = engine_options("postgresql+psycopg://u:p@h/db")
+    assert (defaults["pool_size"], defaults["max_overflow"]) == (10, 20)
+    monkeypatch.setattr(settings, "DB_POOL_SIZE", 5)
+    monkeypatch.setattr(settings, "DB_MAX_OVERFLOW", 3)
+    sized = engine_options("postgresql+psycopg://u:p@h/db")
+    assert (sized["pool_size"], sized["max_overflow"]) == (5, 3)
