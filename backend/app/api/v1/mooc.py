@@ -8,6 +8,7 @@ import io
 from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
 
 from app.db.locking import locked
 from app.core.deps import CurrentStudent, CurrentUser, DbSession, require_permission
@@ -23,7 +24,8 @@ from app.models.enums import (
     AuditAction, ComponentType, CoordinationDomain, FileCategory, MoocOption,
     MoocOutcome, MoocRoundStatus, MoocStatus, NotificationType, Role, VerificationStatus,
 )
-from app.models.identity import Student, User
+from app.models.identity import Department, Student, User
+from app.models.system import StoredFile
 from app.schemas.academics import (
     CourseOfferingOut, MoocRegisterRequest, MoocRegistrationOut, MoocUpdateRequest,
     MoocVerifyRequest,
@@ -243,17 +245,31 @@ def all_registrations(
     if verification_status:
         stmt = stmt.where(MoocRegistration.verification_status == verification_status)
 
-    rows = list(db.scalars(stmt))
     # Only institution-wide roles see every department. Department Admin holds
     # `mooc:verify` too, and that used to skip the filter — the ICT office saw
-    # every department's NPTEL registrations. Each row is now held to the same
-    # test as verifying it.
+    # every department's NPTEL registrations. Each row is held to the same test
+    # as verifying it — asked once per department, filtered in SQL. Loading the
+    # whole institution's registrations and asking per row was a query or two a
+    # registration (QA Phase E).
     if not user.has_role(*scope.UNSCOPED_ROLES):
-        rows = [
-            r for r in rows
-            if scope.coordinates(db, user, CoordinationDomain.MOOC,
-                                 scope.student_department_id(db, r.student_id))
-        ]
+        allowed = [d for d in db.scalars(select(Department.id))
+                   if scope.coordinates(db, user, CoordinationDomain.MOOC, d)]
+        stmt = stmt.join(Student, Student.id == MoocRegistration.student_id).where(
+            Student.department_id.in_(allowed))
+
+    rows = list(db.scalars(stmt))
+    # What `_out` reads per row, loaded once: students with their accounts, and
+    # the certificates. Held in `loaded` until the rows are built — the session
+    # keeps only what something still references, so a discarded result would
+    # be fetched again row by row.
+    student_ids = {r.student_id for r in rows}
+    file_ids = {r.certificate_file_id for r in rows} - {None}
+    loaded = []
+    if student_ids:
+        loaded += db.scalars(select(Student).options(selectinload(Student.user))
+                             .where(Student.id.in_(student_ids))).all()
+    if file_ids:
+        loaded += db.scalars(select(StoredFile).where(StoredFile.id.in_(file_ids))).all()
     return [_out(db, r) for r in rows]
 
 
