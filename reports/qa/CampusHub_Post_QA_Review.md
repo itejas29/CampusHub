@@ -87,3 +87,25 @@ tests, operational readiness, CI release gates, the release decision) follow
 Phase C. Staging load tests (Phase F) and backups/monitoring (Phase G) need an
 isolated staging environment, which does not exist yet: those items are
 **BLOCKED** until the owner provides one.
+
+---
+
+## Status at the end of the remediation (7 Dec 2026)
+
+The change plan above was carried out in batches C1–C6 (24 Oct), then phases
+D–I (6–7 Dec), all on `qa/remediation`, PR #20 — **not yet merged or deployed**.
+Master was merged into the branch once (dashboards, calendar, acting-HoD rule);
+the acting-HoD rule was checked against the QA fixes.
+
+| Phase | Outcome | Report |
+|---|---|---|
+| C | QA-15 – QA-22 fixed or mitigated | `phase_c/README.md` |
+| D | a permanent test for every finding QA-01 – QA-23; each new one fails without its fix | `phase_d/README.md` |
+| E | wider regression coverage; found and fixed **QA-24** (file links without sign-in) and **QA-25** (lost settings update); found **QA-26** (minor preference count) | `phase_e/README.md` |
+| F | local load baseline; **no regression** vs the 19 Oct build; overload settings measured; staging benchmark blocked | `phase_f/README.md` |
+| G | dependency upgrades, restore rehearsal, rate limits, production-settings check; owner items documented, none claimed | `phase_g/README.md` |
+| H | CI stages and a release gate | `phase_h/README.md` |
+| I | final verification and the decision | `CampusHub_Release_Decision.md` |
+
+**Decision: B — ENGINEERING READY FOR STAGING.** Final runs: SQLite 1,148
+passed; PostgreSQL 16 1,160 passed; browser 26 / 26 — 0 failures.

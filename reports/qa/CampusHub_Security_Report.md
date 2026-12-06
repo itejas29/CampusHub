@@ -90,3 +90,29 @@ was refused.
 - CSRF: the API uses bearer tokens from browser storage, not cookies, so classic CSRF does
   not apply; the trade-off is that any XSS on the frontend could read tokens — which makes
   QA-19 (frontend CSP) the more important open item.
+
+---
+
+## 5. December 2026 update — post-QA remediation (branch `qa/remediation`, PR #20, not yet deployed)
+
+Verified 6–7 Dec 2026 on the local stack, an isolated PostgreSQL 16 and GitHub
+Actions. Nothing was run against production. Details per phase in
+`reports/qa/phase_c` … `phase_h`.
+
+| Finding | Severity | Status | Where verified | Evidence |
+|---|---|---|---|---|
+| QA-19 Frontend sends no security headers | Medium | **Fixed in code, owner check pending** — nosniff, frame DENY, Referrer/Permissions policies, HSTS enforced; CSP report-only. An enforced-CSP local run: 3 accounts, 10 pages, 0 violations. The branch preview is behind Vercel sign-in, so the preview console check is the owner's. | local | `phase_c/README.md` |
+| QA-24 Five file links opened without sign-in | Medium | **Fixed** — new in Phase E: plain `<a href>` to a protected file sent no token (401 locally; the frontend host in production). Opens through `openProtectedFile`; a guard test fails on any new plain link. | local | `phase_e/README.md` |
+| Internship-document access through the real routes | — | **Tested** — student, mentor, coordinator, registrar allowed; other students, other faculty, other coordinators of the same department and other departments refused; signed links scoped to file and time. | local | `test_internship_document_access.py` |
+| Notifications private to their recipient | — | **Tested** — list, unread count, mark-read and dismiss touch only the caller's own; another's answers like a missing one. | local | `test_notifications_ownership.py` |
+| Dependency vulnerabilities | — | **Audited and fixed within the same major** — PyJWT 2.15.1, python-multipart 0.0.34, FastAPI 0.120.4 / Starlette 0.49.3; npm 0 left. Five Starlette advisories need 1.x: three not reachable (Host-built URLs, `HTTPEndpoint`, `StaticFiles` unused), two mitigated (path checks are fixed suffixes; oversized bodies refused before they are read). pytest's is test-only. | local, CI | `phase_g/README.md` §1 |
+| No rate limiting beyond sign-in (was Informational) | — | **Fixed** — per user per 10 min: 60 uploads, 30 exports/imports; 429 + Retry-After; bodies over the upload limit refused with 413 before they are read. | local | `phase_g/README.md` §6 |
+| Production settings | — | **Tool added** — `python -m app.seed.check_production_config` (never prints a value); running it on Railway is the owner's. | local | `phase_g/README.md` §4 |
+| Upload malware scanning | — | **Not done, not claimed** — interim restriction documented (content-checked types, size, authorised downloads); scanning is the owner's choice of service. | — | `phase_g/README.md` §7 |
+
+**CI now enforces this:** a `security-regression` stage (17 test files) and a
+`dependency-audit` stage (fails on any advisory not on the documented list),
+both required by `release-gate` (`phase_h/README.md`).
+
+**Still not covered:** the deployed Railway/Vercel stack (TLS, platform headers,
+WAF), an external penetration test, and the frontend CSP in enforcing mode.
