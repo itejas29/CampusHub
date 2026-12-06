@@ -1,0 +1,10 @@
+ssssss.................................................................. [ 97%]
+..                                                                       [100%]
+-------------------- generated xml file: /tmp/d_sqlite.xml ---------------------
+=========================== short test summary info ============================
+SKIPPED [1] app/tests/test_pg_concurrency.py:112: needs PostgreSQL (CAMPUSHUB_TEST_DATABASE_URL)
+SKIPPED [1] app/tests/test_pg_concurrency.py:141: needs PostgreSQL (CAMPUSHUB_TEST_DATABASE_URL)
+SKIPPED [1] app/tests/test_pg_concurrency_rounds.py:65: needs PostgreSQL (CAMPUSHUB_TEST_DATABASE_URL)
+SKIPPED [1] app/tests/test_pg_concurrency_rounds.py:90: needs PostgreSQL (CAMPUSHUB_TEST_DATABASE_URL)
+SKIPPED [2] app/tests/test_pg_concurrency_rounds.py:121: needs PostgreSQL (CAMPUSHUB_TEST_DATABASE_URL)
+68 passed, 6 skipped in 149.37s (0:02:29)
