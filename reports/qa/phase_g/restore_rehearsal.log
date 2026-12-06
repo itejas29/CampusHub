@@ -1,0 +1,10 @@
+# Restore rehearsal 2026-12-06T19:40Z — container campushub_pytest, qa_load -> qa_restore (disposable)
+backup:  pg_dump -Fc qa_load -> 1.0M in 1 s
+NOTICE:  database "qa_restore" does not exist, skipping
+restore: pg_restore into new database qa_restore in 3 s, no errors
+tables:  57 compared; rows 78007 in the source, 78007 restored
+result:  row counts IDENTICAL for every table
+version: source 0019_one_active_mentor, restored 0019_one_active_mentor
+audit_logs=1412 elective_preferences=2097 internship_enrollments=2698 mentor_assignments=9334 students=10000 users=10050 
+No new upgrade operations detected.
+app on the restored copy: sign-in 200 | student dashboard 200

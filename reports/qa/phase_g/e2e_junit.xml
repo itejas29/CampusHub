@@ -1,0 +1,78 @@
+<testsuites id="" name="" tests="26" failures="0" skipped="0" errors="0" time="315.91751">
+<testsuite name="1-sign-in.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="4" failures="0" skipped="0" time="26.368" errors="0">
+<testcase name="a wrong password is refused with a message, and the user stays on sign-in" classname="1-sign-in.spec.ts" time="19.305">
+</testcase>
+<testcase name="an empty form explains what is missing instead of doing nothing" classname="1-sign-in.spec.ts" time="1.898">
+</testcase>
+<testcase name="a coordinator signs in and sees their own module&apos;s live figures" classname="1-sign-in.spec.ts" time="3.351">
+</testcase>
+<testcase name="there is no fake single-sign-on button on the sign-in page" classname="1-sign-in.spec.ts" time="1.814">
+</testcase>
+</testsuite>
+<testsuite name="10-dashboard-audit.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="5" failures="0" skipped="0" time="85.277" errors="0">
+<testcase name="the student dashboard&apos;s text is readable in the light theme" classname="10-dashboard-audit.spec.ts" time="4.239">
+</testcase>
+<testcase name="the mentor dashboard&apos;s text is readable in the light theme" classname="10-dashboard-audit.spec.ts" time="20.914">
+</testcase>
+<testcase name="the student dashboard&apos;s text is readable in the dark theme" classname="10-dashboard-audit.spec.ts" time="20.454">
+</testcase>
+<testcase name="the mentor dashboard&apos;s text is readable in the dark theme" classname="10-dashboard-audit.spec.ts" time="20.729">
+</testcase>
+<testcase name="one very long unbroken name does not widen a phone-sized dashboard" classname="10-dashboard-audit.spec.ts" time="18.941">
+</testcase>
+</testsuite>
+<testsuite name="11-elective-choices.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="2" failures="0" skipped="0" time="22.191" errors="0">
+<testcase name="a student re-ranks their Open Elective choices and the server holds that order" classname="11-elective-choices.spec.ts" time="17.645">
+</testcase>
+<testcase name="the server refuses a list shorter than the round&apos;s minimum" classname="11-elective-choices.spec.ts" time="4.546">
+</testcase>
+</testsuite>
+<testsuite name="12-minor-application.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="2" failures="0" skipped="0" time="10.268" errors="0">
+<testcase name="a student withdraws and re-applies, and the server holds the new order" classname="12-minor-application.spec.ts" time="6.572">
+</testcase>
+<testcase name="the server refuses a minor from the student&apos;s own department" classname="12-minor-application.spec.ts" time="3.696">
+</testcase>
+</testsuite>
+<testsuite name="2-allocate-mentors.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="3" failures="0" skipped="0" time="53.683" errors="0">
+<testcase name="a CSSI coordinator re-allocates every student without overloading a mentor" classname="2-allocate-mentors.spec.ts" time="38.002">
+</testcase>
+<testcase name="a coordinator cannot open another module&apos;s allocation" classname="2-allocate-mentors.spec.ts" time="4.101">
+</testcase>
+<testcase name="an unconfirmed cap is flagged, and confirming it is what the allocator then uses" classname="2-allocate-mentors.spec.ts" time="11.58">
+</testcase>
+</testsuite>
+<testsuite name="3-review-submission.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="2" failures="0" skipped="0" time="12.151" errors="0">
+<testcase name="a mentor opens the longest-waiting submission from the dashboard and approves it" classname="3-review-submission.spec.ts" time="6.351">
+</testcase>
+<testcase name="closing the record drawer clears it from the URL, so Back works" classname="3-review-submission.spec.ts" time="5.8">
+</testcase>
+</testsuite>
+<testsuite name="4-cssi-windows.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="1" failures="0" skipped="0" time="13.687" errors="0">
+<testcase name="the coordinator opens presentations, and a student is told their mentor" classname="4-cssi-windows.spec.ts" time="13.687">
+</testcase>
+</testsuite>
+<testsuite name="5-role-board.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="1" failures="0" skipped="0" time="8.031" errors="0">
+<testcase name="a role is given and taken away from its card" classname="5-role-board.spec.ts" time="8.031">
+</testcase>
+</testsuite>
+<testsuite name="6-project-tracks.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="1" failures="0" skipped="0" time="5.472" errors="0">
+<testcase name="a final-year student registers for the in-house Major Project track" classname="6-project-tracks.spec.ts" time="5.472">
+</testcase>
+</testsuite>
+<testsuite name="7-coordinator-tools.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="2" failures="0" skipped="0" time="11.564" errors="0">
+<testcase name="a coordinator edits the rubric and confirms it" classname="7-coordinator-tools.spec.ts" time="5.799">
+</testcase>
+<testcase name="a student forms a team and ranks guides" classname="7-coordinator-tools.spec.ts" time="5.765">
+</testcase>
+</testsuite>
+<testsuite name="8-switch-account.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="1" failures="0" skipped="0" time="6.607" errors="0">
+<testcase name="the next person to sign in does not land on the last person&apos;s page" classname="8-switch-account.spec.ts" time="6.607">
+</testcase>
+</testsuite>
+<testsuite name="9-mobile-chatbot.spec.ts" timestamp="2026-12-06T20:49:38.724Z" hostname="" tests="2" failures="0" skipped="0" time="11.305" errors="0">
+<testcase name="the chatbot covers nothing a student taps at phone width" classname="9-mobile-chatbot.spec.ts" time="5.429">
+</testcase>
+<testcase name="the chatbot covers nothing a coordinator taps at phone width" classname="9-mobile-chatbot.spec.ts" time="5.876">
+</testcase>
+</testsuite>
+</testsuites>
