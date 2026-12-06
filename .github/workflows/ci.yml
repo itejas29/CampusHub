@@ -1,15 +1,21 @@
 # Checks every pull request and branch push. Deploys nothing.
 #
-# QA-20: the deploy workflow ran the backend suite on SQLite only, so the
-# PostgreSQL-only behaviour — row locks, partial unique indexes, migrations —
-# was never checked automatically. This adds:
-#   * the full suite on SQLite (fast feedback);
-#   * PostgreSQL 16: migrations from an empty database, a downgrade/upgrade
-#     cycle of the latest revision, the full suite, and the concurrency tests
-#     on their own so their result is visible;
-#   * the frontend type-check and production build.
-# The databases are throwaway service containers. No production credential is
-# used or needed: the workflow reads no secrets.
+# The stages (QA-20, QA Phase H), each publishing its JUnit or logs:
+#   static-checks       TypeScript type-check; Python byte-compile (no linter is
+#                       configured in the repo yet — see reports/qa/phase_h)
+#   frontend            production build
+#   backend-sqlite      the full backend suite on SQLite
+#   security-regression the security tests on their own, so their result is visible
+#   backend-postgres    PostgreSQL 16: migrations from empty, latest down/up,
+#                       alembic check, the full suite, the concurrency tests
+#   e2e                 Playwright against its own seeded API (never a deployment)
+#   dependency-audit    pip-audit and npm audit; known, documented exceptions only
+#   release-gate        passes only if every stage above succeeded — not failed,
+#                       cancelled or skipped. Make it the required check.
+#
+# The databases are throwaway service containers. No secret is read, and no
+# load or destructive test runs here: deployments stay in deploy-backend.yml
+# (master only) and Vercel, each still needing a human merge.
 name: CI
 
 on:
@@ -26,6 +32,41 @@ permissions:
   contents: read
 
 jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python compiles
+        run: python -m compileall -q backend/app backend/alembic
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: TypeScript type-check
+        run: npm run lint
+        working-directory: frontend
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
   backend-sqlite:
     runs-on: ubuntu-latest
     defaults:
@@ -45,6 +86,36 @@ jobs:
         with:
           name: junit-sqlite
           path: backend/junit-sqlite.xml
+
+  security-regression:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Security tests
+        run: >-
+          pytest -q -p no:cacheprovider --junitxml=junit-security.xml
+          app/tests/test_security.py app/tests/test_api_security.py
+          app/tests/test_account_security.py app/tests/test_file_security.py
+          app/tests/test_internship_document_access.py app/tests/test_hardening.py
+          app/tests/test_cors.py app/tests/test_rbac.py app/tests/test_scope.py
+          app/tests/test_student_visibility.py app/tests/test_notifications_ownership.py
+          app/tests/test_input_validation.py app/tests/test_rate_limits.py
+          app/tests/test_overload.py app/tests/test_docs_hidden_in_production.py
+          app/tests/test_production_config_check.py app/tests/test_audit_coverage.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-security
+          path: backend/junit-security.xml
 
   backend-postgres:
     runs-on: ubuntu-latest
@@ -92,7 +163,8 @@ jobs:
       - name: Concurrency tests on PostgreSQL
         run: >-
           pytest -q -p no:cacheprovider --junitxml=junit-concurrency.xml
-          app/tests/test_pg_concurrency.py app/tests/test_mentor_one_active.py
+          app/tests/test_pg_concurrency.py app/tests/test_pg_concurrency_rounds.py
+          app/tests/test_mentor_one_active.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -104,17 +176,82 @@ jobs:
             backend/migrate-cycle.log
             backend/alembic-check.log
 
-  frontend:
+  e2e:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
+    timeout-minutes: 45
+    env:
+      E2E_BROWSER_CHANNEL: ""          # Playwright's own Chromium, not an installed Chrome
+      PLAYWRIGHT_JUNIT_OUTPUT_NAME: junit-e2e.xml
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: The API's environment (e2e/start-api.sh uses the repo-root .venv)
+        run: python -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Browser tests (own seeded SQLite API and Vite; never a deployment)
+        run: npx playwright test --reporter=list,junit,html
+        working-directory: frontend
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            frontend/junit-e2e.xml
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: Python dependencies
+        # Each ignored advisory is documented in reports/qa/phase_g/README.md §1:
+        # Starlette's fixes need its 1.x major (a planned upgrade, not a patch),
+        # and pytest's is test-only. Anything new fails.
+        run: >-
+          pip-audit -r backend/requirements-dev.txt
+          --ignore-vuln PYSEC-2026-161 --ignore-vuln PYSEC-2026-248
+          --ignore-vuln PYSEC-2026-249 --ignore-vuln PYSEC-2026-2280
+          --ignore-vuln PYSEC-2026-2281 --ignore-vuln PYSEC-2026-1845
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Node dependencies (high and critical fail)
+        run: npm audit --audit-level=high
+        working-directory: frontend
+
+  release-gate:
+    if: always()
+    needs: [static-checks, frontend, backend-sqlite, security-regression,
+            backend-postgres, e2e, dependency-audit]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every required stage succeeded — none failed, cancelled or skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Stage results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required stage did not succeed ($result). Not a release candidate."
+              exit 1
+            fi
+          done
+          echo "All required stages passed."
