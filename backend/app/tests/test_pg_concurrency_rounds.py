@@ -142,3 +142,41 @@ def test_manual_placements_at_once_keep_the_seat_count_true(
     seated = db.scalar(select(func.count(ElectiveAllocation.id)).where(
         ElectiveAllocation.course_offering_id == offering.id))
     assert seated == placed and db.get(CourseOffering, offering.id).seats_filled == placed
+
+
+@pytest.mark.parametrize("second", ["cap", "other_item"])
+def test_two_settings_changed_at_once_both_survive(db, world, api, login, second):
+    """Stale updates (QA Phase E): the mentor cap, each confirmation and the
+    locked mentor allocation all live in the programme's `config`. Two changes
+    landing together must both be kept — neither may write back a copy it
+    read before the other one was saved."""
+    from app.models.internships import InternshipProgram as Program
+
+    program = Program(code="CFG-RACE", name="Config race", type=InternshipType.SUMMER,
+                      department_id=world.departments["ICT"].id, config={})
+    db.add(program)
+    db.flush()
+    headers = login(world.admin.email)
+    _one_session_per_request(db)
+    base = f"/api/v1/internships/programs/{program.id}"
+    calls = {
+        "cap": lambda c: c.patch(base, headers=headers, json={"mentor_capacity": 7}),
+        "other_item": lambda c: c.post(f"{base}/confirm", headers=headers,
+                                       json={"item": "Rubric"}),
+    }
+    for _trial in range(10):
+        db.get(Program, program.id).config = {
+            "requires_faculty_confirmation": ["Stages", "Rubric"], "windows": ["REGISTRATION"]}
+        db.commit()
+        responses = asyncio.run(_at_once([
+            lambda c: c.post(f"{base}/confirm", headers=headers, json={"item": "Stages"}),
+            calls[second]]))
+        assert [r.status_code for r in responses] == [200, 200], [r.text for r in responses]
+        db.expire_all()
+        config = db.get(Program, program.id).config
+        assert config["windows"] == ["REGISTRATION"]
+        if second == "cap":
+            assert (config.get("mentor_capacity"), config["requires_faculty_confirmation"]) \
+                == (7, ["Rubric"])
+        else:
+            assert config["requires_faculty_confirmation"] == []

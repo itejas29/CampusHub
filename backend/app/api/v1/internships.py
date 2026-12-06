@@ -20,6 +20,7 @@ from app.core.errors import (
     BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError, ValidationError,
 )
 from app.core.rbac import P
+from app.db.locking import locked
 from app.models.enums import (
     SATISFYING_STATUSES,
     AuditAction, DocumentType, EnrollmentStatus, EvaluationStatus, EvaluatorRole,
@@ -616,6 +617,9 @@ def update_program(
     if program is None:
         raise NotFoundError("Internship programme not found.")
     _assert_can_manage_program(db, user, program)
+    # The cap is written into `config`, which other changes share: start from
+    # the locked, current row so none of them is written over (QA-25).
+    locked(db, InternshipProgram, program.id)
     changes = payload.model_dump(exclude_unset=True)
     capacity = changes.pop("mentor_capacity", None)
     for field, value in changes.items():
