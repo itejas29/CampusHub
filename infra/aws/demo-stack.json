@@ -604,6 +604,26 @@
       "Value": {
         "Ref": "ApiLogs"
       }
+    },
+    "RepositoryUri": {
+      "Value": "467894634190.dkr.ecr.ap-south-1.amazonaws.com/campushub-live-repository-ljiqcob3lujk"
+    },
+    "ClusterName": {
+      "Value": "campushub-live"
+    },
+    "TaskSecurityGroup": {
+      "Value": "sg-02ac4d52d3629a3fc"
+    },
+    "PublicSubnetA": {
+      "Value": "subnet-045e6be8dd7e44be8"
+    },
+    "PublicSubnetB": {
+      "Value": "subnet-0e2e214facc846198"
+    },
+    "MigrationTaskDefinition": {
+      "Value": {
+        "Ref": "SeedTask"
+      }
     }
   }
 }

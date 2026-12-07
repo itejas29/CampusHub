@@ -1,0 +1,259 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GitHub OIDC deployment for CampusHub. Trust is limited to the immutable repository identity and master branch; no static AWS keys.",
+  "Parameters": {
+    "ExistingGitHubProviderArn": {
+      "Type": "String",
+      "Default": ""
+    }
+  },
+  "Conditions": {
+    "CreateProvider": {
+      "Fn::Equals": [
+        {
+          "Ref": "ExistingGitHubProviderArn"
+        },
+        ""
+      ]
+    }
+  },
+  "Resources": {
+    "GitHubProvider": {
+      "Type": "AWS::IAM::OIDCProvider",
+      "Condition": "CreateProvider",
+      "Properties": {
+        "Url": "https://token.actions.githubusercontent.com",
+        "ClientIdList": [
+          "sts.amazonaws.com"
+        ]
+      }
+    },
+    "DeploymentRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "campushub-github-deploy",
+        "MaxSessionDuration": 3600,
+        "Description": "Release tested CampusHub builds from master using GitHub OIDC",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": {
+                  "Fn::If": [
+                    "CreateProvider",
+                    {
+                      "Ref": "GitHubProvider"
+                    },
+                    {
+                      "Ref": "ExistingGitHubProviderArn"
+                    }
+                  ]
+                }
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                  "token.actions.githubusercontent.com:sub": "repo:itejas29@158604381/CampusHub@1353114166:ref:refs/heads/master"
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "CampusHubApplicationDeployment",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "RepositoryImagePush",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:BatchCheckLayerAvailability",
+                    "ecr:InitiateLayerUpload",
+                    "ecr:UploadLayerPart",
+                    "ecr:CompleteLayerUpload",
+                    "ecr:PutImage",
+                    "ecr:BatchGetImage",
+                    "ecr:GetDownloadUrlForLayer",
+                    "ecr:DescribeImages"
+                  ],
+                  "Resource": "arn:aws:ecr:ap-south-1:467894634190:repository/campushub-live-repository-ljiqcob3lujk"
+                },
+                {
+                  "Sid": "RegistryAuthentication",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:GetAuthorizationToken"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Sid": "ExistingApplicationStacksOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "cloudformation:DescribeStacks",
+                    "cloudformation:DescribeStackEvents",
+                    "cloudformation:DescribeStackResources",
+                    "cloudformation:GetTemplate",
+                    "cloudformation:UpdateStack",
+                    "cloudformation:SetStackPolicy",
+                    "cloudformation:TagResource",
+                    "cloudformation:UntagResource"
+                  ],
+                  "Resource": [
+                    "arn:aws:cloudformation:ap-south-1:467894634190:stack/campushub-live/*",
+                    "arn:aws:cloudformation:ap-south-1:467894634190:stack/campushub-demo/*"
+                  ]
+                },
+                {
+                  "Sid": "StackListing",
+                  "Effect": "Allow",
+                  "Action": [
+                    "cloudformation:ListStacks"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Sid": "RegisterApplicationRevisions",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:RegisterTaskDefinition"
+                  ],
+                  "Resource": [
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-migration:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-backend:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-demo-seed:*"
+                  ]
+                },
+                {
+                  "Sid": "RevisionMetadataAndRetirement",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:DescribeTaskDefinition",
+                    "ecs:DeregisterTaskDefinition"
+                  ],
+                  "Resource": "*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:RequestedRegion": "ap-south-1"
+                    }
+                  }
+                },
+                {
+                  "Sid": "RunSchemaMigrationsOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:RunTask"
+                  ],
+                  "Resource": [
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-migration:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-demo-seed:*"
+                  ],
+                  "Condition": {
+                    "ArnEquals": {
+                      "ecs:cluster": "arn:aws:ecs:ap-south-1:467894634190:cluster/campushub-live"
+                    }
+                  }
+                },
+                {
+                  "Sid": "ApplicationTaskStatus",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:DescribeTasks"
+                  ],
+                  "Resource": "arn:aws:ecs:ap-south-1:467894634190:task/campushub-live/*"
+                },
+                {
+                  "Sid": "UpdateApplicationServices",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:DescribeServices",
+                    "ecs:DescribeExpressGatewayService",
+                    "ecs:UpdateExpressGatewayService"
+                  ],
+                  "Resource": [
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo"
+                  ]
+                },
+                {
+                  "Sid": "ExpressGatewayDependencies",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:CreateGateway",
+                    "ecs:AssociateGatewayWithCluster"
+                  ],
+                  "Resource": "arn:aws:ecs:ap-south-1:467894634190:gateway/*"
+                },
+                {
+                  "Sid": "TagApplicationRevisions",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:TagResource"
+                  ],
+                  "Resource": [
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-migration:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-backend:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-demo-seed:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task/campushub-live/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo",
+                    "arn:aws:ecs:ap-south-1:467894634190:gateway/*"
+                  ]
+                },
+                {
+                  "Sid": "PassExistingApplicationRolesOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "iam:PassRole"
+                  ],
+                  "Resource": [
+                    "arn:aws:iam::467894634190:role/campushub-live-TaskRole-Yqf0eSfBzxFm",
+                    "arn:aws:iam::467894634190:role/campushub-live-ExecutionRole-D1AH3f4sFFNp",
+                    "arn:aws:iam::467894634190:role/campushub-live-InfrastructureRole-PZG97QbAjAGb",
+                    "arn:aws:iam::467894634190:role/campushub-live-MigrationExecutionRole-5D46BqgSE4Gt",
+                    "arn:aws:iam::467894634190:role/campushub-live-MigrationRole-2JjnGJ2c0YOM",
+                    "arn:aws:iam::467894634190:role/campushub-demo-TaskRole-gwBSo9JSLQZ5",
+                    "arn:aws:iam::467894634190:role/campushub-demo-ExecutionRole-Ntxz7k6jbSQZ"
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "iam:PassedToService": [
+                        "ecs.amazonaws.com",
+                        "ecs-tasks.amazonaws.com"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Metadata": {
+        "cfn-lint": {
+          "config": {
+            "ignore_checks": [
+              "W3037"
+            ]
+          }
+        },
+        "Reason": "CreateGateway and AssociateGatewayWithCluster are confirmed by the current AWS Service Authorization Reference; cfn-lint 1.45 does not include them yet."
+      }
+    }
+  },
+  "Outputs": {
+    "DeploymentRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "DeploymentRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

@@ -37,9 +37,9 @@ amd64 image, pushes it to the stack's private ECR repository, applies migrations
 as a separate Fargate task, checks its exit code, and updates the API through
 CloudFormation. It does not re-import the original database or uploads.
 
-The previous GitHub deployment workflow has been disabled and removed from the
-source tree, and its unused deployment token has been deleted. Normal CI remains
-enabled. No cloud build quota is required.
+The previous Railway deployment workflow has been disabled and removed, and
+its unused deployment token has been deleted. The replacement GitHub workflow
+is described below. No AWS cloud-build quota is required.
 
 ## Frontend routing
 
@@ -66,9 +66,8 @@ old detached `postgres-volume` is retained as an offline recovery copy because
 the expired trial prevented inspecting its contents. The site does not use it.
 
 The previous Vercel Git link targeted `itejas29/campus-hub`, while this workspace
-uses `itejas29/CampusHub`. That stale link was disconnected so a push to the old
-repository cannot replace the verified production build. Commit the deployment
-changes before reconnecting the intended repository for automatic builds.
+uses `itejas29/CampusHub`. That stale link was disconnected during migration. The projects are now linked
+to the correct repository as described below.
 
 
 ## Public demo logins
@@ -106,3 +105,42 @@ For a source deployment of the demo frontend, run Vercel from `frontend/` with
 `--local-config vercel.demo.json` and explicitly select project `campus-hub-demo`.
 The normal `frontend/vercel.json` routes to the live API and belongs to project
 `campus-hub`. Do not use that routing file for a demo deployment.
+
+## Automatic releases from GitHub
+
+Pushing or merging to `master` triggers `.github/workflows/deploy.yml`. The
+workflow runs the backend suite, checks schema-task preparation, and builds the
+frontend before authenticating to AWS with GitHub OIDC. No static AWS access
+keys or production login passwords are stored in GitHub.
+
+The `campushub-github` stack defines the deployment role and OIDC provider. Its
+trust uses this repository's immutable owner/repository IDs and accepts only
+`refs/heads/master`. The role ARN is the GitHub Actions variable
+`AWS_DEPLOY_ROLE_ARN`. Its permissions cover the application's ECR repository,
+the two existing CloudFormation stacks, and their known ECS/task roles.
+
+A single Docker image is built for each release. The live database is migrated
+and its ECS service updated first; the isolated demo database and service follow
+using that same image. These are schema-only migrations: no backup restore or
+sample seed runs during updates. Failed migrations stop the release. Stack
+updates have rollback enabled, and the workflow waits for healthy backends.
+
+Both Vercel projects are linked to `itejas29/CampusHub`, production branch
+`master`. Each requires the `CampusHub tests` and `CampusHub AWS release` GitHub
+checks before assigning its production domain. Failed tests or deployments keep
+the current frontend online. Pull requests run tests and can build Vercel
+previews; they cannot assume the production AWS role.
+
+The live Vercel project builds `frontend/`. The demo project builds from
+`frontend-demo/`, whose configuration builds the shared frontend sources and
+routes API calls to the isolated demo backend. Both projects include files from
+outside their project root and have affected-project skipping disabled so every
+production push can release both sites. Production environment variables remain
+configured separately in each Vercel project.
+
+Teammates should pull the latest `master` before pushing their changes. Feature
+branches do not update the live site until merged into `master`. Serialize
+production releases rather than cancelling an in-flight database migration.
+Database changes must retain compatibility with the currently running API until
+the replacement finishes starting; infrastructure changes still require a
+reviewed CloudFormation update rather than an application image release.
