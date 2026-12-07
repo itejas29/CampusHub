@@ -1,5 +1,5 @@
 import {
-  BadgeCheck, BarChart3, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList,
+  Award, BadgeCheck, BarChart3, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList,
   FileStack, GraduationCap, Users, Layers, LayoutDashboard, Library, Megaphone,
   Network, Route, School, ScrollText, Settings, Sparkles, UserCheck, UserCog, UserSquare2,
   type LucideIcon,
@@ -61,6 +61,7 @@ export const NAVIGATION: NavSection[] = [
     title: "Academics",
     items: [
       { label: "Curriculum", to: "/academics/curriculum", icon: Library, roles: STUDENT },
+      { label: "My Achievements", to: "/achievements", icon: Award, roles: STUDENT },
       // Offered from the semester the student's own curriculum first places such
       // a slot in — a first-year sees none of the three.
       {
@@ -136,6 +137,11 @@ export const NAVIGATION: NavSection[] = [
       // A Head of Department has neither.
       { label: "Mentor–Mentee", to: "/mentorship", icon: UserSquare2, roles: ["STUDENT", "FACULTY"],
         excludeRoles: ["HOD"] },
+      { label: "Mentee Achievements", to: "/mentorship/achievements", icon: Award, roles: ["FACULTY"],
+        excludeRoles: ["HOD"] },
+      // The HoD reads the department's; the registrar any (read-only).
+      { label: "Department Achievements", to: "/department/achievements", icon: Award,
+        roles: ["HOD", "SUPER_ADMIN"] },
 
       { label: "Faculty Directory", to: "/faculty", icon: GraduationCap },
       { label: "Announcements", to: "/announcements", icon: Megaphone },

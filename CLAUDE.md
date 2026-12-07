@@ -448,6 +448,17 @@ to the Summer Internship coordinator.
   empty, and returns the round to Locked. Nobody is notified — students hear
   only on Publish.
 
+## Student achievements (`services/achievements.py`, migration 0020)
+
+Requested by the department (Dec 2026). A student adds an achievement
+(competition, hackathon, paper, sport, certification, other) with an optional
+certificate; **their academic mentor** — the active `MentorAssignment`, one per
+student — verifies it or rejects it with a reason; the student is notified.
+The student may change or remove it only while PENDING. The **HoD reads their
+department's** (read-only) and the registrar any. Nobody else sees them, and the
+certificate follows the same rule in `documents.assert_can_read_file` — not the
+"any academic staff" fallback for ordinary files.
+
 ## Faculty performance score
 
 Requested by the department (not a PDEU rule — weights are flagged as

@@ -1172,3 +1172,27 @@ export interface DepartmentScores {
   department_code: string; department_name: string;
   policy: ScorePolicy; scores_real_faculty: boolean; faculty: FacultyScore[];
 }
+
+// ── achievements ───────────────────────────────────────────────────────────
+export type AchievementCategory =
+  | "COMPETITION" | "HACKATHON" | "PUBLICATION" | "SPORTS" | "CERTIFICATION" | "OTHER";
+export type AchievementStatus = "PENDING" | "VERIFIED" | "REJECTED";
+export interface Achievement {
+  id: number;
+  student_id: number;
+  student_name: string | null;
+  roll_number: string | null;
+  semester: number | null;
+  title: string;
+  category: AchievementCategory;
+  achieved_on: string;
+  description: string | null;
+  file_url: string | null;
+  file_name: string | null;
+  status: AchievementStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  created_at: string | null;
+  mentor_name: string | null;
+}

@@ -527,6 +527,17 @@ def assert_can_read_file(db: Session, file_id: int, user: User) -> None:
             "You do not have access to this student's documents."
         )
 
+    # An achievement's certificate: the student, their mentor, the HoD of their
+    # department and the registrar — not every faculty member.
+    from app.models.engagement import Achievement
+    from app.services import achievements as achievement_rules
+
+    achievement = db.scalar(select(Achievement).where(Achievement.file_id == file_id))
+    if achievement is not None:
+        if achievement_rules.can_read(db, user, achievement):
+            return
+        raise PermissionDeniedError("You do not have access to this file.")
+
     # A course's published syllabus is not private: any signed-in student or
     # staff member may read it (a minor student follows theirs each semester).
     from app.models.academics import Course
