@@ -89,7 +89,9 @@ def apply_roster(db, document: dict, *, retire_missing=False, apply=False) -> di
             # Remove identifiable seed-only contact details, never real edited contacts.
             old = student.user.full_name
             if (student.guardian_name == old.split()[-1] + " family contact"
-                    and student.enrollment_number == f"PDEU{student.admission_year}{student.roll_number[-3:]}"):
+                    and student.enrollment_number == f"PDEU{student.admission_year}{student.roll_number[-3:]}"
+                    and student.updated_at == student.created_at
+                    and student.user.updated_at == student.user.created_at):
                 student.user.phone = None
                 student.enrollment_number = None
                 student.guardian_name = student.guardian_phone = student.address = None

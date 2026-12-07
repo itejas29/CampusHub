@@ -104,3 +104,17 @@ def test_group_is_available_in_lists_profiles_and_auth_without_cpi(api, db, worl
     personal = api.get(f"/api/v1/student-profile/{world.student_a.student.id}", headers=headers)
     assert personal.json()["personal"]["group_code"] == "H2"
     assert personal.json()["academic"]["cpi"] is None
+
+
+def test_edited_contact_details_are_not_replaced_by_missing_pdf_fields(db, world):
+    student = world.student_a.student
+    student.roll_number = "23BIT900"
+    student.guardian_name = student.user.full_name.split()[-1] + " family contact"
+    student.enrollment_number = f"PDEU{student.admission_year}{student.roll_number[-3:]}"
+    student.user.phone = "+91 9000000000"
+    student.address = "A confirmed address"
+    student.updated_at = student.created_at + dt.timedelta(days=1)
+    db.flush()
+    apply_roster(db, roster(), apply=True)
+    assert student.user.phone == "+91 9000000000"
+    assert student.address == "A confirmed address"
