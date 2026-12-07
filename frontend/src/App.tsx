@@ -36,6 +36,7 @@ const AnnouncementsPage = lazy(() => import("@/features/engagement/Announcements
 const FacultyDirectoryPage = lazy(() => import("@/features/engagement/FacultyDirectoryPage").then((m) => ({ default: m.FacultyDirectoryPage })));
 const MenteesPage = lazy(() => import("@/features/engagement/MenteesPage").then((m) => ({ default: m.MenteesPage })));
 const MentorshipPage = lazy(() => import("@/features/engagement/MentorshipPage").then((m) => ({ default: m.MentorshipPage })));
+const CoordinatorDirectoryPage = lazy(() => import("@/features/directory/CoordinatorDirectoryPage").then((m) => ({ default: m.CoordinatorDirectoryPage })));
 const MyAchievementsPage = lazy(() => import("@/features/achievements/AchievementsPages").then((m) => ({ default: m.MyAchievementsPage })));
 const MenteeAchievementsPage = lazy(() => import("@/features/achievements/AchievementsPages").then((m) => ({ default: m.MenteeAchievementsPage })));
 const DepartmentAchievementsPage = lazy(() => import("@/features/achievements/AchievementsPages").then((m) => ({ default: m.DepartmentAchievementsPage })));
@@ -294,6 +295,14 @@ export default function App() {
                   }
                 />
                 <Route path="faculty" element={<FacultyDirectoryPage />} />
+                <Route
+                  path="coordinators"
+                  element={
+                    <RequireAccess roles={["FACULTY", "HOD", "INTERNSHIP_COORDINATOR", "DEPARTMENT_ADMIN", "SUPER_ADMIN"]}>
+                      <CoordinatorDirectoryPage />
+                    </RequireAccess>
+                  }
+                />
                 <Route path="announcements" element={<AnnouncementsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 {/* The registrar's look at a department's Head-of-Department screen. */}

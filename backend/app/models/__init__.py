@@ -14,7 +14,7 @@ from app.models.engagement import (
     Achievement, Announcement, MentorAssignment, MentorMeeting, Notification,
 )
 from app.models.identity import (
-    AcademicYear, Department, Faculty, FacultyRoleAssignment, Semester, Student,
+    AcademicYear, Department, DepartmentPortfolio, Faculty, FacultyRoleAssignment, PortfolioMember, Semester, Student,
     User, UserRole,
 )
 from app.models.internships import (

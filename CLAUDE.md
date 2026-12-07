@@ -459,6 +459,19 @@ department's** (read-only) and the registrar any. Nobody else sees them, and the
 certificate follows the same rule in `documents.assert_can_read_file` — not the
 "any academic staff" fallback for ordinary files.
 
+## Coordinator Directory (`api/v1/directory.py`, migration 0022)
+
+Read-only, for **every faculty account** (HoDs, coordinators and department
+offices included) and the registrar; students are refused. It lists, across all
+departments: each HoD, every current module coordinator (the role board's
+`FacultyRoleAssignment`), and the department's **portfolio list**
+(`department_portfolios`: IQAC, timetable, placements, labs, …) loaded from the
+department's sheet by `python -m app.seed.load_portfolios`
+(`seed/sources/ict_portfolios_2026.json`). Portfolios are **informational and
+grant no permission** — module access stays with the role board. Names are
+matched to faculty records with the aliases in `load_portfolios.ALIASES`; an
+unmatched name is shown as written, never guessed.
+
 ## Faculty performance score
 
 Requested by the department (not a PDEU rule — weights are flagged as

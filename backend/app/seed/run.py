@@ -1111,6 +1111,10 @@ def seed(db: Session) -> None:
     seed_community(db, demo_students, faculty_by_code, club_admin_user)
     seed_engagement(db, demo_students, faculty_by_code, admin_user, departments)
 
+    log("Department portfolios (ICT portfolio list)…")
+    from app.seed import load_portfolios
+    load_portfolios.load(db, quiet=True)
+
 
     # The dataset must obey the rule it demonstrates: no HoD ends up with a
     # mentee, an internship student, a group or a scoped role.

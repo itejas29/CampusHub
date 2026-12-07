@@ -329,3 +329,45 @@ class Student(PKMixin, TimestampMixin, Base):
     user: Mapped["User"] = relationship(back_populates="student")
     program: Mapped["Program"] = relationship(foreign_keys=[program_id])
     department: Mapped["Department"] = relationship(foreign_keys=[department_id])
+
+
+class DepartmentPortfolio(PKMixin, TimestampMixin, Base):
+    """A department responsibility and who holds it — informational only.
+
+    The ICT portfolio list (IQAC, timetable, placements, labs, …), loaded from
+    the department's sheet by `seed/load_portfolios.py`. It grants **no**
+    permission: module access stays with `FacultyRoleAssignment`. Shown in the
+    Coordinator Directory.
+    """
+    __tablename__ = "department_portfolios"
+
+    department_id: Mapped[int] = mapped_column(
+        ForeignKey("departments.id", ondelete="CASCADE"), index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    #: PORTFOLIO or LAB.
+    kind: Mapped[str] = mapped_column(String(20), nullable=False, default="PORTFOLIO",
+                                      server_default="PORTFOLIO")
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0,
+                                          server_default="0")
+    remarks: Mapped[str | None] = mapped_column(Text)
+
+    department = relationship("Department")
+    members = relationship("PortfolioMember", order_by="PortfolioMember.position",
+                           cascade="all, delete-orphan", back_populates="portfolio")
+
+
+class PortfolioMember(PKMixin, Base):
+    __tablename__ = "portfolio_members"
+
+    portfolio_id: Mapped[int] = mapped_column(
+        ForeignKey("department_portfolios.id", ondelete="CASCADE"), index=True, nullable=False)
+    #: The faculty record, when the sheet's name resolved to one.
+    faculty_id: Mapped[int | None] = mapped_column(
+        ForeignKey("faculty.id", ondelete="SET NULL"), index=True)
+    #: The name exactly as the sheet gives it.
+    name: Mapped[str] = mapped_column(String(150), nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0,
+                                          server_default="0")
+
+    portfolio = relationship("DepartmentPortfolio", back_populates="members")
+    faculty = relationship("Faculty")
