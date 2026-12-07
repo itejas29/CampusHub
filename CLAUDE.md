@@ -565,12 +565,25 @@ docs/            phase reports, curriculum research, deployment
 
 ## Demo data
 
-**ICT faculty are real** — PDEU's published list (`backend/app/seed/sources/pdeu_ict_faculty.json`,
-source URL and retrieval date inside). Only published fields are used; real
-faculty cannot sign in (unusable password, non-routable login address) and hold
-no coordinator/HoD role until the department confirms who does. Sign-in uses the
-**demo personas** (`faculty.is_demo`, labelled "Demo account"). Students are
-still generated.
+**ICT faculty are real**: PDEU's published list (`backend/app/seed/sources/pdeu_ict_faculty.json`,
+with the source URL and retrieval date inside). Only published fields are used.
+Since 7 Dec 2026 (the project owner's decision) the default seed (`data.REAL_MODE`)
+works like this:
+
+- **Faculty** sign in at `first.last@sot.pdpu.ac.in` with `Campus@123`.
+  `LOGIN_LOCAL_FIXES` maps the published addresses that are not plain first.last.
+- **Coordinators** are the people the department's portfolio sheet names
+  (`REAL_ICT_COORDINATORS`, recorded in `CONFIRMED_REAL_ROLES`). A coordinator
+  gets no mentor grant for the module they coordinate.
+- **The fictional ICT personas are gone.** The old `ICT-F-10x` codes are
+  aliased to the real people who stand in for them (`ICT_PERSONA_STANDIN`).
+- **Students** are ICT only: rolls `<batch>001-050`, odd term
+  (23BIT Sem VII, 24BIT V, 25BIT III, 26BIT I), signing in as
+  `<roll>@sot.pdpu.ac.in`. No other programme gets generated students.
+- **Mentors** are allocated at random across the ICT faculty, excluding the HoD.
+
+The synthetic demo (`CAMPUSHUB_SEED_SYNTHETIC=1`) is unchanged: it has fictional
+personas only, and those are the accounts on the sign-in page.
 
 The seed is the demo. After pulling a change to `seed/`, reseed — the database
 keeps its old rows otherwise, and new demo logins will not exist:

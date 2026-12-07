@@ -585,8 +585,9 @@ def seed(db: Session) -> None:
             # A real PDEU faculty member: published details only, no invented
             # phone, and no `rng` draw — so generated students do not shift.
             user = make_user(db, name=name, email=email, roles=roles, phone=None)
-            # Nobody knows this password; a demo cannot sign in as a real person.
-            user.hashed_password = hash_password(secrets.token_urlsafe(32))
+            # Real mode: they sign in with the shared starting password (the
+            # project owner's decision, 7 Dec 2026). Synthetic mode has no
+            # real faculty at all.
             degree = real.get("highest_degree") or {}
             faculty = Faculty(
                 user_id=user.id, employee_code=emp_code,
@@ -617,6 +618,10 @@ def seed(db: Session) -> None:
         db.add(faculty)
         db.flush()
         faculty_by_code[emp_code] = faculty
+    # The jobs the fictional ICT personas did in the seed go to the real person
+    # who holds that portfolio (data.ICT_PERSONA_STANDIN).
+    for old_code, real_code in D.ICT_PERSONA_STANDIN.items():
+        faculty_by_code[old_code] = faculty_by_code[real_code]
     for name, email, emp_code, dept in D.DEPARTMENT_OFFICES:
         office_user = make_user(db, name=name, email=email,
                                 roles=[Role.FACULTY, Role.DEPARTMENT_ADMIN])
@@ -678,7 +683,8 @@ def seed(db: Session) -> None:
             rng.randint(100000000, 999999999); rng.randint(100000000, 999999999)
             rng.randint(1, 90); rng.randint(1, 30)
             continue
-        email = f"{slugify(name, separator='.')}.{roll[-3:]}@campushub.example.com"
+        email = (f"{roll.lower()}@sot.pdpu.ac.in" if D.REAL_MODE
+                 else f"{slugify(name, separator='.')}.{roll[-3:]}@campushub.example.com")
         user = make_user(db, name=name, email=email, roles=[Role.STUDENT],
                          phone=f"+91 9{rng.randint(100000000, 999999999)}")
         student = Student(
@@ -697,7 +703,9 @@ def seed(db: Session) -> None:
         students.append(student)
 
     log("Students for the other verified programmes…")
-    program_students = seed_program_cohorts(db, programs, departments)
+    # Real mode: ICT's roll-numbered students only — no generated students in
+    # the other programmes (the project owner, 7 Dec 2026).
+    program_students = [] if D.REAL_MODE else seed_program_cohorts(db, programs, departments)
     log(f"  {len(program_students)} students across "
         f"{len({s.program_id for s in program_students})} programmes")
 
@@ -721,7 +729,8 @@ def seed(db: Session) -> None:
     log("Course offerings…")
     offerings: dict[str, list[CourseOffering]] = {}
     ict_coordinator = faculty_by_code["ICT-F-106"]      # Open Electives
-    core_coordinator = faculty_by_code["ICT-F-107"]     # Program Core Electives
+    # Real mode: nobody coordinates Core Electives, so the HoD acts for them.
+    core_coordinator = None if D.REAL_MODE else faculty_by_code["ICT-F-107"]
 
     # Open Electives: 40 to run, 75 PER SECTION, extra sections open on demand.
     OPEN_ELECTIVE_RULES = dict(
@@ -1052,11 +1061,22 @@ def seed(db: Session) -> None:
         cssi_groups.append(group)
 
     log("Mentor assignments…")
-    mentor_pool = [faculty_by_code[c] for c in
-                   ["ICT-F-101", "ICT-F-102", "ICT-F-106", "ICT-F-104"]]
+    if D.REAL_MODE:
+        # Random allocation for the demo (the department's real mapping is not
+        # in yet): every ICT faculty member but the HoD, students shuffled and
+        # dealt out evenly.
+        hod_code = D.HEADS_OF_DEPARTMENT["ICT"]
+        mentor_pool = [faculty_by_code[c] for _n, _e, c, *_ in D.ICT_FACULTY_ROSTER
+                       if c != hod_code]
+        mentees = list(students)
+        rng.shuffle(mentees)
+    else:
+        mentor_pool = [faculty_by_code[c] for c in
+                       ["ICT-F-101", "ICT-F-102", "ICT-F-106", "ICT-F-104"]]
+        mentees = students
     for mentor in mentor_pool:
         scope_service.assert_can_mentor(db, mentor)
-    for index, student in enumerate(students):
+    for index, student in enumerate(mentees):
         mentor = mentor_pool[index % len(mentor_pool)]
         db.add(MentorAssignment(
             student_id=student.id, faculty_id=mentor.id, academic_year_id=year.id,
@@ -1872,7 +1892,7 @@ def seed_minor_results(db, enrollment, student, rng) -> None:
 
 def seed_community(db, students, faculty_by_code, club_admin_user) -> None:
     log("Clubs, memberships and events…")
-    advisors = list(faculty_by_code.values())
+    advisors = list({f.id: f for f in faculty_by_code.values()}.values())
     clubs: dict[str, Club] = {}
     for index, (name, category, description, tagline, instagram, founded) in enumerate(
         D.CLUBS
@@ -2051,7 +2071,7 @@ def seed_engagement(db, students, faculty_by_code, admin_user, departments) -> N
                 link=link, priority=priority, is_read=is_read,
                 read_at=NOW - dt.timedelta(days=1) if is_read else None,
             ))
-    for faculty in faculty_by_code.values():
+    for faculty in {f.id: f for f in faculty_by_code.values()}.values():
         db.add(Notification(
             user_id=faculty.user_id, type=NotificationType.INTERNSHIP_SUBMISSION,
             title="Submissions awaiting your review",
@@ -2096,6 +2116,32 @@ def print_credentials(db: Session) -> None:
     print("\n" + "=" * 74)
     print("  CampusHub demo accounts — password for every account:", PASSWORD)
     print("=" * 74)
+    if D.REAL_MODE:
+        rows = [
+            ("SUPER_ADMIN", "admin@campushub.example.com", "Full system administration"),
+            ("DEPARTMENT_ADMIN (ICT office)", "ict.office@campushub.example.com",
+             "ICT data administration · cannot appoint"),
+            ("HOD (ICT)", "mohendra.roy@sot.pdpu.ac.in",
+             "Head of Department · acts for Core Elective and Major Project"),
+            ("COORDINATOR — NPTEL/OE/Minor", "kamal.garg@sot.pdpu.ac.in",
+             "Also abhishek.joshi@"),
+            ("COORDINATOR — CSSI", "kirtikant.sharma@sot.pdpu.ac.in", "Also manish.mandloi@"),
+            ("COORDINATOR — Summer", "anand.singh@sot.pdpu.ac.in", "Also arpan.desai@"),
+            ("COORDINATOR — Projects", "nitin.rajput@sot.pdpu.ac.in", "Also vivek.pandit@"),
+            ("COORDINATOR — Mentoring", "devlina.adhikari@sot.pdpu.ac.in", "Mentoring"),
+            ("FACULTY (mentor)", "paawan.sharma@sot.pdpu.ac.in",
+             "Any ICT faculty: first.last@sot.pdpu.ac.in"),
+            ("CLUB_ADMIN", "clubs@campushub.example.com", "Clubs and events management"),
+        ]
+        for prefix, *_ in D.YEAR_GROUPS:
+            st = db.scalar(select(Student).where(Student.roll_number == f"{prefix}001"))
+            if st:
+                rows.append((f"STUDENT (Sem {st.current_semester})", st.user.email,
+                             f"{prefix}001-{prefix}{D.STUDENTS_PER_BATCH:03d} · <roll>@sot.pdpu.ac.in"))
+        for role, email, note in rows:
+            print(f"  {role:<34} {email:<44} {note}")
+        print("=" * 74 + "\n")
+        return
     rows = [
         ("SUPER_ADMIN", "admin@campushub.example.com", "Full system administration"),
         ("DEPARTMENT_ADMIN (ICT office)", "ict.office@campushub.example.com",

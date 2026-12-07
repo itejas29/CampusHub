@@ -96,15 +96,19 @@ ICT_FACULTY_SOURCE = _json.loads(
 #: employee code -> the published record, for the details FACULTY's tuple lacks.
 ICT_FACULTY_DETAILS: dict[str, dict] = {}
 ICT_FACULTY_ROSTER = []
+#: Published addresses that are not plain first.last; the login uses first.last.
+LOGIN_LOCAL_FIXES = {"hardik.svyas": "hardik.vyas", "kirtikant.sharma_ad": "kirtikant.sharma",
+                     "abhisheks.kumar": "abhishek.kumar"}
 for _i, _f in enumerate([] if SYNTHETIC_ONLY else ICT_FACULTY_SOURCE["faculty"], 1):
     _code = f"ICT-P-{_i:02d}"
     _local = (_f["official_email"] or _f["name"].replace(" ", ".")).split("@")[0].lower()
     ICT_FACULTY_DETAILS[_code] = _f
     ICT_FACULTY_ROSTER.append((
         f"{_f['title'] + ' ' if _f['title'] else ''}{_f['name']}",
-        # A login address that cannot reach the real person — notifications
-        # from a demo must never land in a PDEU inbox.
-        f"{_local}@faculty.campushub.example.com",
+        # Signs in at their PDEU first.last address with the shared starting
+        # password (the project owner's decision, 7 Dec 2026). The portal sends
+        # no email, so nothing reaches the inbox.
+        f"{LOGIN_LOCAL_FIXES.get(_local, _local)}@sot.pdpu.ac.in",
         _code, "ICT", _f["designation"], None,
         "; ".join(_f["research_areas"])[:255] or None, [],
     ))
@@ -114,6 +118,22 @@ SYNTHETIC_MENTORS = [
     for index in range(1, 33)
 ] if SYNTHETIC_ONLY else []
 FACULTY = FACULTY + ICT_FACULTY_ROSTER + SYNTHETIC_MENTORS
+#: Real mode: the ICT department is its real faculty only. The fictional ICT
+#: personas are removed, and each job they did in the seed goes to the real
+#: person the department's portfolio sheet names for it (run.py aliases the old
+#: codes, so the seeded activity lands on them).
+REAL_MODE = not SYNTHETIC_ONLY
+ICT_PERSONA_STANDIN = {} if SYNTHETIC_ONLY else {
+    "ICT-F-101": "ICT-P-10",   # Dr. Devlina Adhikari — Mentoring
+    "ICT-F-102": "ICT-P-04",   # Dr. Anand Singh — Summer Internship
+    "ICT-F-103": "ICT-P-19",   # Dr. Nitin Singh Rajput — Minor Projects / Seminar
+    "ICT-F-104": "ICT-P-27",   # Dr. Kirti Kant Sharma — CSSI
+    "ICT-F-105": "ICT-P-15",   # Dr. Kamal Garg — NPTEL
+    "ICT-F-106": "ICT-P-02",   # Dr. Abhishek Joshi — Open Elective
+    "ICT-F-107": "ICT-P-25",   # Dr. Vivek Pandit — project guide (no Core Elective lead)
+}
+if REAL_MODE:
+    FACULTY = [f for f in FACULTY if not f[2].startswith("ICT-F-")]
 if SYNTHETIC_ONLY:
     FACULTY.append(("Dr. Neha Kapoor", "neha.kapoor@campushub.example.com", "ICT-F-108", "ICT",
                     "Professor", "6-101", "Computer Science", []))
@@ -187,6 +207,24 @@ ROLE_ASSIGNMENTS = [
     # admin matrix should show that honestly rather than inventing cover.
 ]
 
+#: ICT module coordinators, from the department's portfolio sheet
+#: (Portfolios-v2.xlsx, given by the project owner on 7 Dec 2026). Core Elective
+#: and Major Project name nobody, so the HoD acts for them (acting-HoD rule).
+REAL_ICT_COORDINATORS = [
+    (code, "COORDINATOR", domain, "ICT")
+    for codes, domains in (
+        (("ICT-P-15", "ICT-P-02"), ("MOOC", "OPEN_ELECTIVE", "MINOR")),   # Kamal Garg, Abhishek Joshi
+        (("ICT-P-27", "ICT-P-17"), ("CSSI",)),                            # Kirti Kant Sharma, Manish Mandloi
+        (("ICT-P-04", "ICT-P-06"), ("SUMMER_INTERNSHIP",)),               # Anand Singh, Arpan Desai
+        (("ICT-P-19", "ICT-P-25"), ("PROJECT",)),                         # Nitin Singh Rajput, Vivek Pandit
+        (("ICT-P-10",), ("MENTORSHIP",)),                                 # Devlina Adhikari
+    )
+    for code in codes for domain in domains
+]
+if REAL_MODE:
+    ROLE_ASSIGNMENTS = ([r for r in ROLE_ASSIGNMENTS if not r[0].startswith("ICT-F-")]
+                        + REAL_ICT_COORDINATORS)
+
 # Every real ICT faculty member is in the internship mentor pools — a mentor
 # grant only makes them eligible; it is not a claim about any real allocation,
 # and the students they are given in the demo are generated.
@@ -196,11 +234,14 @@ ROLE_ASSIGNMENTS += [
     # The HoD takes no mentees, so is never in a mentor pool.
     if code not in HEADS_OF_DEPARTMENT.values()
     for domain in ("SUMMER_INTERNSHIP", "CSSI", "PROJECT", "MAJOR_PROJECT")
+    # A coordinator already runs their own module; a second (mentor) grant for
+    # the same module would also break an old migration's downgrade on --reset.
+    if (code, "COORDINATOR", domain, "ICT") not in REAL_ICT_COORDINATORS
 ]
 # Demo guides for the Semester VII and VIII projects, so a guide can sign in.
 ROLE_ASSIGNMENTS += [
     (code, "MENTOR", domain, "ICT")
-    for code in ("ICT-F-101", "ICT-F-106", "ICT-F-107")
+    for code in ("ICT-F-101", "ICT-F-106", "ICT-F-107") if SYNTHETIC_ONLY
     for domain in ("PROJECT", "MAJOR_PROJECT")
 ]
 
@@ -208,6 +249,8 @@ ROLE_ASSIGNMENTS += [
 #: hold a role only if it is recorded here — see test_real_faculty_roster.
 CONFIRMED_REAL_ROLES = {} if SYNTHETIC_ONLY else {
     "ICT-P-18": ("HOD", "ICT", "Confirmed by the department via the project owner, 2026-10-17"),
+    **{code: ("COORDINATOR", "ICT", "Department portfolio sheet, via the project owner, 2026-12-07")
+       for code, *_ in REAL_ICT_COORDINATORS},
 }
 
 #: Kept so older imports keep working; coordinators are a subset of the above.
@@ -289,6 +332,16 @@ NAMED_STUDENTS = [
     # Semester VIII — Capstone Project & Degree Completion.
     ("Pooja Shah", "21BIT081", 8, "A", 8.92, 0, 2021),
 ]
+
+#: Real mode (the project owner, 7 Dec 2026): no named demo students. Each
+#: batch is rolls 001-050, signing in as <roll>@sot.pdpu.ac.in; odd term, so
+#: 23BIT is in Semester VII, 24BIT V, 25BIT III and 26BIT I.
+STUDENTS_PER_BATCH = 50
+if REAL_MODE:
+    YEAR_GROUPS = [("23BIT", 2023, 7), ("24BIT", 2024, 5), ("25BIT", 2025, 3), ("26BIT", 2026, 1)]
+    ICT_DIVISIONS = ["A", "B", "C"]      # the 2024-28 curriculum's divisions
+    NAMED_STUDENTS = []
+    LEFT_TO_REGISTER_SUMMER = set()
 
 
 # ── demo cohorts for the other verified programmes ────────────────────────
@@ -391,6 +444,8 @@ def generate_cohort(rng) -> list[tuple]:
     CPI is generated for the student profile only — it is never an input to
     elective selection.
     """
+    if REAL_MODE:
+        return _roll_cohort(rng)
     students = list(NAMED_STUDENTS)
     taken_rolls = {s[1] for s in students} | {s["roll_number"] for s in REAL_STUDENTS}
     seen_names = {s[0] for s in students}
@@ -418,6 +473,26 @@ def generate_cohort(rng) -> list[tuple]:
                     admission_year,
                 ))
     return students
+
+def _roll_cohort(rng) -> list[tuple]:
+    """Rolls <batch>001-<batch>050 per year group, divisions in turn."""
+    students, seen_names = [], set()
+    for prefix, admission_year, semester in YEAR_GROUPS:
+        for number in range(1, STUDENTS_PER_BATCH + 1):
+            name = f"{rng.choice(FIRST_NAMES)} {rng.choice(SURNAMES)}"
+            while name in seen_names:
+                name = f"{rng.choice(FIRST_NAMES)} {rng.choice(SURNAMES)}"
+            seen_names.add(name)
+            students.append((
+                name, f"{prefix}{number:03d}", semester,
+                ICT_DIVISIONS[(number - 1) % len(ICT_DIVISIONS)],
+                # CPI is cumulative over completed semesters: none in Semester I.
+                None if semester == 1 else round(rng.uniform(6.0, 9.6), 2),
+                0 if semester == 1 else rng.choices([0, 0, 0, 1, 2], k=1)[0],
+                admission_year,
+            ))
+    return students
+
 
 # ── ICT curriculum ────────────────────────────────────────────────────────
 # Not defined here. ICT runs on the 2024-28 scheme alone, and that structure —
