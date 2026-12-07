@@ -3,7 +3,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (achievements, admin, announcements, auth, calendar, chatbot, clubs,
     courses, curriculum, dashboard, electives, events, faculty_scores, files, internships,
-    mentorship, minors, mooc, notifications, people, roles, student_profile
+    mentorship, minors, mooc, notifications, people, promotion, roles, student_profile
 )
 
 api_router = APIRouter()
@@ -46,5 +46,6 @@ api_router.include_router(notifications.router)
 api_router.include_router(files.router)
 api_router.include_router(admin.router)
 api_router.include_router(roles.router)
+api_router.include_router(promotion.router)
 
 __all__ = ["api_router"]

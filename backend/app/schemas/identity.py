@@ -102,6 +102,8 @@ class StudentOut(ORMModel):
     batch: str | None = None
     cpi: float | None = None
     backlog_count: int
+    is_year_back: bool = False
+    year_back_reason: str | None = None
     status: StudentStatus
 
 

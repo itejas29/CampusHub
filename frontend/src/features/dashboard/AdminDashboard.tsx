@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity, ArrowRight, Building2, CalendarDays, GraduationCap, Route, School,
-  Users,
+  TrendingUp, Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
@@ -45,9 +45,19 @@ export function AdminDashboard() {
         title="Administration"
         description="Live counts from the portal database — no sampled or estimated figures."
         actions={hasRole("SUPER_ADMIN") && (
-          <LinkButton to="/hod-view" size="sm" variant="secondary">
-            Head of Department view (ICT)
-          </LinkButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <LinkButton
+              to="/admin/semester-promotion"
+              size="sm"
+              variant="primary"
+              icon={<TrendingUp className="h-3.5 w-3.5" aria-hidden />}
+            >
+              Semester promotion
+            </LinkButton>
+            <LinkButton to="/hod-view" size="sm" variant="secondary">
+              Head of Department view (ICT)
+            </LinkButton>
+          </div>
         )}
 
         meta={
@@ -92,7 +102,15 @@ export function AdminDashboard() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Students by semester" description="Active student records" />
+          <CardHeader
+            title="Students by semester"
+            description="Active student records"
+            action={hasRole("SUPER_ADMIN") && (
+              <CardAction to="/admin/semester-promotion" label="Promote semester">
+                Promote semester
+              </CardAction>
+            )}
+          />
           <CardBody className="space-y-3">
             {data.students_by_semester.length === 0 ? (
               <EmptyState compact title="No student records" />

@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle, BookOpen, CalendarClock, GraduationCap, Megaphone, ShieldCheck,
-  UserCog, Users,
+  TrendingUp, UserCog, Users,
 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
-import { Card, CardAction, CardHeader } from "@/components/ui/Card";
+import { Card, CardAction, CardBody, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/Misc";
 import { StatGrid, StatTile } from "@/components/ui/StatTile";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
@@ -68,10 +68,20 @@ export function HodDashboard({ departmentCode }: { departmentCode?: string }) {
           </>
         }
         actions={
-          <LinkButton to="/admin/roles" size="sm"
-                      icon={<UserCog className="h-3.5 w-3.5" aria-hidden />}>
-            Manage coordinators
-          </LinkButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <LinkButton
+              to={`/admin/semester-promotion?department_id=${data.department.id}`}
+              size="sm"
+              variant="secondary"
+              icon={<TrendingUp className="h-3.5 w-3.5" aria-hidden />}
+            >
+              Promote students
+            </LinkButton>
+            <LinkButton to="/admin/roles" size="sm"
+                        icon={<UserCog className="h-3.5 w-3.5" aria-hidden />}>
+              Manage coordinators
+            </LinkButton>
+          </div>
         }
       />
 
@@ -185,6 +195,26 @@ export function HodDashboard({ departmentCode }: { departmentCode?: string }) {
         </div>
 
         <div className="space-y-5">
+          <Card>
+            <CardHeader
+              title="Semester promotion"
+              description={`Advance ${data.department.code} cohorts to the next semester while holding back year-back students.`}
+              icon={<TrendingUp className="h-4 w-4 text-ink-subtle" aria-hidden />}
+            />
+            <CardBody className="flex items-center justify-between gap-3">
+              <p className="text-xs text-ink-muted">
+                Review eligible students, mark year-back holds, and promote a semester.
+              </p>
+              <LinkButton
+                to={`/admin/semester-promotion?department_id=${data.department.id}`}
+                size="sm"
+                variant="primary"
+              >
+                Open console
+              </LinkButton>
+            </CardBody>
+          </Card>
+
           <Card>
             <CardHeader
               title="Announcements"

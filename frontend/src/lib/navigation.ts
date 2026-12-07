@@ -1,7 +1,7 @@
 import {
   Award, BadgeCheck, BarChart3, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList,
   FileStack, GraduationCap, Users, Layers, LayoutDashboard, Library, Megaphone,
-  Network, Route, School, ScrollText, Settings, Sparkles, UserCheck, UserCog, UserSquare2,
+  Network, Route, School, ScrollText, Settings, Sparkles, TrendingUp, UserCheck, UserCog, UserSquare2,
   type LucideIcon,
 } from "lucide-react";
 import type { CoordinationDomain, Role } from "@/types";
@@ -200,6 +200,10 @@ export const NAVIGATION: NavSection[] = [
         // department's coordinators and mentors.
         label: "Coordinators & Mentors", to: "/admin/roles", icon: UserCog,
         permission: "roles:assign",
+      },
+      {
+        label: "Semester Promotion", to: "/admin/semester-promotion", icon: TrendingUp,
+        roles: ["HOD", "SUPER_ADMIN"],
       },
       {
         label: "Audit Log", to: "/admin/audit", icon: ScrollText,

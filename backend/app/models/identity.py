@@ -310,6 +310,12 @@ class Student(PKMixin, TimestampMixin, Base):
     # be the examination system in a later phase.
     cpi: Mapped[float | None] = mapped_column(Numeric(4, 2))
     backlog_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    #: Flagged when a student has a year back and must stay in the current
+    #: semester during bulk promotion until cleared by the HoD or registrar.
+    is_year_back: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    year_back_reason: Mapped[str | None] = mapped_column(String(250))
     status: Mapped[StudentStatus] = mapped_column(
         SAEnum(StudentStatus, native_enum=False, length=20, name="student_status"),
         default=StudentStatus.ACTIVE, nullable=False,

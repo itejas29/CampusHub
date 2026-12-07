@@ -748,7 +748,76 @@ export interface StudentRow {
   program_id: number; program_name: string | null; department_id: number;
   department_code: string | null; admission_year: number; current_semester: number;
   division: string | null; batch: string | null; cpi: number | null;
-  backlog_count: number; status: string;
+  backlog_count: number; is_year_back?: boolean; year_back_reason?: string | null;
+  status: string;
+}
+
+export interface PromotionDepartmentBrief {
+  id: number; code: string; name: string;
+}
+
+export interface PromotionSemesterBucket {
+  semester: number;
+  active_count: number;
+  eligible_count: number;
+  year_back_count: number;
+  inactive_count: number;
+}
+
+export interface PromotionSummary {
+  department: PromotionDepartmentBrief;
+  departments: PromotionDepartmentBrief[];
+  programs: { id: number; code: string; name: string; total_semesters: number }[];
+  semesters: PromotionSemesterBucket[];
+}
+
+export interface PromotionCandidate {
+  id: number;
+  roll_number: string;
+  full_name: string;
+  email: string;
+  avatar_url: string | null;
+  program_id: number;
+  program_code: string | null;
+  program_name: string | null;
+  total_semesters: number;
+  division: string | null;
+  admission_year: number;
+  current_semester: number;
+  cpi: number | null;
+  backlog_count: number;
+  status: string;
+  is_year_back: boolean;
+  year_back_reason: string | null;
+  eligible_for_promotion: boolean;
+  will_graduate: boolean;
+  target_semester: number | null;
+  block_reason: string | null;
+}
+
+export interface PromotionRoster {
+  department: PromotionDepartmentBrief;
+  from_semester: number;
+  candidates: PromotionCandidate[];
+}
+
+export interface PromotionResult {
+  department: PromotionDepartmentBrief;
+  from_semester: number;
+  to_semester: number | null;
+  dry_run: boolean;
+  total_in_semester: number;
+  promoted_count: number;
+  graduated_count: number;
+  held_year_back_count: number;
+  held_manual_count: number;
+  skipped_inactive_count: number;
+  promoted_students: {
+    id: number; roll_number: string; full_name: string; new_semester: number; status: string;
+  }[];
+  held_students: {
+    id: number; roll_number: string; full_name: string; reason: string; kind: string;
+  }[];
 }
 
 export interface FacultyRow {

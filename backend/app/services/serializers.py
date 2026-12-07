@@ -126,7 +126,10 @@ def student_out(student: Student, user: User | None = None) -> StudentOut:
         admission_year=student.admission_year,
         current_semester=student.current_semester, division=student.division,
         batch=student.batch, cpi=float(student.cpi) if student.cpi is not None else None,
-        backlog_count=student.backlog_count, status=student.status,
+        backlog_count=student.backlog_count,
+        is_year_back=student.is_year_back,
+        year_back_reason=student.year_back_reason,
+        status=student.status,
     )
 
 

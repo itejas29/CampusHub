@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
+import { TrendingUp, Users } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import { Card, CardFooter, CardHeader } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Form";
 import { Avatar, PageHeader, SearchInput } from "@/components/ui/Misc";
@@ -16,8 +16,9 @@ import { roman } from "@/lib/utils";
 import type { DepartmentRow, Page, StudentRow } from "@/types";
 
 export function StudentsAdminPage() {
-  const { can } = useAuth();
+  const { can, hasRole } = useAuth();
   const canManage = can("students:manage");
+  const canPromote = hasRole("HOD", "SUPER_ADMIN");
   const [search, setSearch] = useState("");
 
   const [departmentId, setDepartmentId] = useState("");
@@ -49,6 +50,16 @@ export function StudentsAdminPage() {
         title="Students"
         description="Student records across departments and semesters."
         breadcrumbs={[{ label: "Administration" }, { label: "Students" }]}
+        actions={canPromote && (
+          <LinkButton
+            to="/admin/semester-promotion"
+            size="sm"
+            variant="secondary"
+            icon={<TrendingUp className="h-3.5 w-3.5" aria-hidden />}
+          >
+            Semester promotion
+          </LinkButton>
+        )}
       />
 
       <Card>
@@ -138,7 +149,14 @@ export function StudentsAdminPage() {
                           ? <Badge tone="warning">{student.backlog_count}</Badge>
                           : <span className="text-ink-subtle">0</span>}
                       </TD>
-                      <TD><StatusBadge status={student.status} /></TD>
+                      <TD>
+                        <div className="flex flex-wrap items-center gap-1">
+                          <StatusBadge status={student.status} />
+                          {student.is_year_back && (
+                            <Badge tone="danger">Year back</Badge>
+                          )}
+                        </div>
+                      </TD>
                       {canManage && (
                         <TD align="right">
                           <ResetPasswordButton kind="students" id={student.id} name={student.full_name} />

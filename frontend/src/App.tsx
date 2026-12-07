@@ -50,6 +50,7 @@ const MinorAdminPage = lazy(() => import("@/features/admin/MinorAdminPage").then
 const NptelAdminPage = lazy(() => import("@/features/admin/NptelAdminPage").then((m) => ({ default: m.NptelAdminPage })));
 const RegistrationRoundsPage = lazy(() => import("@/features/admin/RegistrationRoundsPage").then((m) => ({ default: m.RegistrationRoundsPage })));
 const RoleAssignmentsPage = lazy(() => import("@/features/admin/RoleAssignmentsPage").then((m) => ({ default: m.RoleAssignmentsPage })));
+const SemesterPromotionPage = lazy(() => import("@/features/admin/SemesterPromotionPage").then((m) => ({ default: m.SemesterPromotionPage })));
 const StudentsAdminPage = lazy(() => import("@/features/admin/StudentsAdminPage").then((m) => ({ default: m.StudentsAdminPage })));
 const ProfilePage = lazy(() => import("@/features/profile/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 
@@ -403,6 +404,14 @@ export default function App() {
                   element={
                     <RequireAccess permission="roles:assign">
                       <RoleAssignmentsPage />
+                    </RequireAccess>
+                  }
+                />
+                <Route
+                  path="admin/semester-promotion"
+                  element={
+                    <RequireAccess roles={["HOD", "SUPER_ADMIN"]}>
+                      <SemesterPromotionPage />
                     </RequireAccess>
                   }
                 />
