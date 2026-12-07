@@ -29,6 +29,8 @@ def refresh(db, *, retire_samples=False):
     from sqlalchemy import select
     from app.models.identity import Department, Faculty, FacultyRoleAssignment
     from app.seed.load_portfolios import load
+    from app.models.enums import AuditAction
+    from app.services import audit
 
     department = db.scalar(select(Department).where(Department.code == "ICT"))
     real = list(db.scalars(select(Faculty).where(
@@ -48,6 +50,10 @@ def refresh(db, *, retire_samples=False):
             for assignment in db.scalars(select(FacultyRoleAssignment).where(
                     FacultyRoleAssignment.faculty_id == faculty.id)):
                 assignment.is_active = False
+    audit.record(db, action=AuditAction.UPDATE, entity_type="faculty_roster",
+                 entity_id=department.id,
+                 description="Applied owner-supplied ICT portfolios; retired sample faculty accounts",
+                 meta={"retired_sample_faculty": retired, "student_records_preserved": True})
     return {"real_ict_faculty": len(real), "retired_sample_faculty": retired,
                       "portfolios": report, "student_records_preserved": True}
 
