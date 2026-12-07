@@ -3,6 +3,10 @@
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://ba-165bdea1075744ef9ae3c132c5ceeb38.ecs.ap-south-1.on.aws/api/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

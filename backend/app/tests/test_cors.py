@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-#: The pattern the Railway deployment sets — the project's own deployments only.
+#: The pattern a deployment can set — the project's own deployments only.
 PROJECT_PATTERN = r"^https://campus-hub-fyb9(-[a-z0-9-]+)?\.vercel\.app$"
 
 
