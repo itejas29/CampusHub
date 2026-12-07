@@ -1265,3 +1265,24 @@ export interface Achievement {
   created_at: string | null;
   mentor_name: string | null;
 }
+
+// ── coordinator directory ──────────────────────────────────────────────────
+export type DirectoryKind = "HOD" | "MODULE" | "PORTFOLIO" | "LAB";
+export interface DirectoryEntry {
+  kind: DirectoryKind;
+  faculty_id: number | null;
+  name: string;
+  employee_code: string | null;
+  designation: string | null;
+  faculty_department_code: string | null;
+  faculty_department_name: string | null;
+  responsibility: string;
+  responsibility_code: string;
+  scope_department_code: string | null;
+  scope_department_name: string | null;
+  email: string | null;
+  phone: string | null;
+  cabin: string | null;
+  since: string | null;
+  remarks: string | null;
+}

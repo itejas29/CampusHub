@@ -1,0 +1,255 @@
+{
+ "department": "ICT",
+ "source": {
+  "file": "Portfolios-v2.xlsx",
+  "sheet": "New Porfolio",
+  "provided_by": "the project owner (ICT department portfolio list)",
+  "received": "2026-12-07"
+ },
+ "portfolios": [
+  {
+   "title": "Open Elective/NPTEL Coordinator/Minor",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Kamal Garg",
+    "Dr. Abhishek Joshi"
+   ]
+  },
+  {
+   "title": "Board of Studies Internal Members",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Pradip Barik",
+    "Dr. Vivek Pandit"
+   ]
+  },
+  {
+   "title": "Department IQAC Coordinator (including NAAC, NBA, QS, NIRF, GSIRF, etc.)",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Jigarkumar Shah",
+    "Dr. Prashant Dwivedi"
+   ]
+  },
+  {
+   "title": "Timetable",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. GangaPrasad Pandey",
+    "Dr. Rashmi Bhattad",
+    "Dr. Gaurav Bhargava"
+   ]
+  },
+  {
+   "title": "UG/PG Placements; CD Cell Coordinators",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Abhishek Joshi",
+    "Dr. Anand Singh",
+    "Dr. Arpan Desai",
+    "Dr. Deepak Sahu",
+    "Dr. Deepak Sharma"
+   ]
+  },
+  {
+   "title": "Industrial Internship (BTech, Semester VI)",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Anand Singh",
+    "Dr. Arpan Desai"
+   ]
+  },
+  {
+   "title": "CSSI (BTech, Semester II)",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Kirtikant Sharma",
+    "Dr. Manish Mandloi"
+   ]
+  },
+  {
+   "title": "Minor Projects, Seminar, CP/MP",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Nitin Singh Rajput",
+    "Dr. Vivek Pandit"
+   ]
+  },
+  {
+   "title": "Students' Mentoring",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Devlina Adhikari"
+   ]
+  },
+  {
+   "title": "Industrial Visits",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Deepak Sahu",
+    "Ms. Aarti Solanki"
+   ]
+  },
+  {
+   "title": "Exam-Related Matters",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. B.K. Singh",
+    "Dr. AbhishekS Kumar"
+   ]
+  },
+  {
+   "title": "Alumni Activities",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Paawan Sharma",
+    "Dr. Nitin Singh Rajput",
+    "Dr. Devlina Adhikari"
+   ]
+  },
+  {
+   "title": "Faculty/Staff/ Achievement",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Jigarkumar Shah"
+   ]
+  },
+  {
+   "title": "Departmental Magazine",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Mahesh Kumar"
+   ]
+  },
+  {
+   "title": "Students' Attendance",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Manish Mandloi"
+   ]
+  },
+  {
+   "title": "PTM, Meetings with Parents",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Mahesh Kumar"
+   ]
+  },
+  {
+   "title": "Website Update",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Rashmi Bhattad",
+    "Ms. Shivangi Mehta"
+   ]
+  },
+  {
+   "title": "Social Media, Department YouTube Channel, etc.",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Ms. Shivangi Mehta",
+    "Dr. Deepak Sahu",
+    "Dr. Rashmi Bhattad"
+   ]
+  },
+  {
+   "title": "Student Club, Student Activities, Student Achievements data",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Manish Mandloi",
+    "Dr. AbhishekS Kumar",
+    "Dr. Devlina Adhikari"
+   ]
+  },
+  {
+   "title": "PG Coordinator",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Santosh Stapathy",
+    "Dr. Deepak Sharma"
+   ]
+  },
+  {
+   "title": "Library coordinator",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. AbhishekS Kumar",
+    "Ms. Aarti Solanki"
+   ]
+  },
+  {
+   "title": "R & D Innitiative and Action Plan",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Arpan Desai",
+    "Dr. Anand Singh"
+   ]
+  },
+  {
+   "title": "Central Data Repository",
+   "kind": "PORTFOLIO",
+   "members": [
+    "Dr. Kamal Garg",
+    "Dr. Jigarkumar Shah",
+    "Dr. Santosh Stapathy"
+   ],
+   "remarks": "( Resppective coordinators of all the other portfolios from where data may be required for record maintenance should submit the data in the required format to CDR team)"
+  },
+  {
+   "title": "ICT Project Lab (E115)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Pradip Barik"
+   ]
+  },
+  {
+   "title": "VLSI and Embedded System  (E214)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Arpan Desai"
+   ]
+  },
+  {
+   "title": "AI Systems Lab (E212-2)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Deepak Sharma"
+   ]
+  },
+  {
+   "title": "CSP Lab ( E212-3)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Kamal Garg"
+   ]
+  },
+  {
+   "title": "RF & Electronics Lab (E212-1)",
+   "kind": "LAB",
+   "members": [
+    "Dr. GangaPrasad Pandey"
+   ]
+  },
+  {
+   "title": "WCC Lab (E112/113)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Nitin Singh Rajput"
+   ]
+  },
+  {
+   "title": "IoT CPS Lab (F204)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Abhishek Joshi"
+   ]
+  },
+  {
+   "title": "New Embedded System Lab (E303)",
+   "kind": "LAB",
+   "members": [
+    "Dr. Mahesh Kumarumar"
+   ]
+  }
+ ]
+}

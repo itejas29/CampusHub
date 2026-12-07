@@ -459,6 +459,19 @@ department's** (read-only) and the registrar any. Nobody else sees them, and the
 certificate follows the same rule in `documents.assert_can_read_file` — not the
 "any academic staff" fallback for ordinary files.
 
+## Coordinator Directory (`api/v1/directory.py`, migration 0022)
+
+Read-only, for **every faculty account** (HoDs, coordinators and department
+offices included) and the registrar; students are refused. It lists, across all
+departments: each HoD, every current module coordinator (the role board's
+`FacultyRoleAssignment`), and the department's **portfolio list**
+(`department_portfolios`: IQAC, timetable, placements, labs, …) loaded from the
+department's sheet by `python -m app.seed.load_portfolios`
+(`seed/sources/ict_portfolios_2026.json`). Portfolios are **informational and
+grant no permission** — module access stays with the role board. Names are
+matched to faculty records with the aliases in `load_portfolios.ALIASES`; an
+unmatched name is shown as written, never guessed.
+
 ## Faculty performance score
 
 Requested by the department (not a PDEU rule — weights are flagged as
@@ -552,12 +565,36 @@ docs/            phase reports, curriculum research, deployment
 
 ## Demo data
 
-**ICT faculty are real** — PDEU's published list (`backend/app/seed/sources/pdeu_ict_faculty.json`,
-source URL and retrieval date inside). Only published fields are used; real
-faculty cannot sign in (unusable password, non-routable login address) and hold
-no coordinator/HoD role until the department confirms who does. Sign-in uses the
-**demo personas** (`faculty.is_demo`, labelled "Demo account"). Students are
-still generated.
+**ICT faculty are real**: PDEU's published list (`backend/app/seed/sources/pdeu_ict_faculty.json`,
+with the source URL and retrieval date inside). Only published fields are used.
+Since 7 Dec 2026 (the project owner's decision) the default seed (`data.REAL_MODE`)
+works like this:
+
+- **Faculty** sign in at `first.last@sot.pdpu.ac.in` with `Campus@123`.
+  `LOGIN_LOCAL_FIXES` maps the published addresses that are not plain first.last.
+- **Coordinators** are the people the department's portfolio sheet names
+  (`REAL_ICT_COORDINATORS`, recorded in `CONFIRMED_REAL_ROLES`). A coordinator
+  gets no mentor grant for the module they coordinate.
+- **The fictional ICT personas are gone.** The old `ICT-F-10x` codes are
+  aliased to the real people who stand in for them (`ICT_PERSONA_STANDIN`).
+- **Students** are ICT only: rolls `<batch>001-050`, odd term
+  (23BIT Sem VII, 24BIT V, 25BIT III, 26BIT I), signing in as
+  `<roll>@sot.pdpu.ac.in`. No other programme gets generated students.
+- **Mentors** are allocated at random across the ICT faculty, excluding the HoD.
+- **Calendar**: the current term is the odd term of 2026-27 (Semester VII).
+
+The live portal keeps `DEMO_MODE` off, and the seed refuses to run there. To
+load this data on live, run the manual workflow `reseed-live.yml` from master
+and type the confirmation phrase. It runs `ops/aws_reseed.py` in an ECS task,
+which:
+
+1. backs up every table to the documents bucket (`ops-backups/`);
+2. drops the tables and migrates;
+3. seeds;
+4. restores the registrar from the stack secret.
+
+The synthetic demo (`CAMPUSHUB_SEED_SYNTHETIC=1`) is unchanged: it has fictional
+personas only, and those are the accounts on the sign-in page.
 
 The seed is the demo. After pulling a change to `seed/`, reseed — the database
 keeps its old rows otherwise, and new demo logins will not exist:

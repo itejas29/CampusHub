@@ -1,5 +1,5 @@
 import {
-  Award, BadgeCheck, BarChart3, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList,
+  Award, BadgeCheck, Contact, BarChart3, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList,
   FileStack, GraduationCap, Users, Layers, LayoutDashboard, Library, Megaphone,
   Network, Route, School, ScrollText, Settings, Sparkles, TrendingUp, UserCheck, UserCog, UserSquare2,
   type LucideIcon,
@@ -144,6 +144,8 @@ export const NAVIGATION: NavSection[] = [
         roles: ["HOD", "SUPER_ADMIN"] },
 
       { label: "Faculty Directory", to: "/faculty", icon: GraduationCap },
+      // Every coordinator and HoD, across departments — read-only (any faculty).
+      { label: "Coordinator Directory", to: "/coordinators", icon: Contact, roles: STAFF },
       { label: "Announcements", to: "/announcements", icon: Megaphone },
     ],
   },

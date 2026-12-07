@@ -33,10 +33,30 @@ serves both tiers:
 | Interactive API docs | <http://localhost:8000/docs> |
 | Health check | <http://localhost:8000/health> |
 
-### Demo accounts
+### Accounts (real ICT data — the default seed)
 
-Every demo account uses the password **`Campus@123`**. The sign-in page lists
-them and fills the form on click.
+Every account starts with the password **`Campus@123`**.
+
+- **ICT faculty**: `first.last@sot.pdpu.ac.in`, e.g. `kamal.garg@sot.pdpu.ac.in`
+  (Dr. Kirti Kant Sharma is `kirtikant.sharma@`, Dr. Abhishek S Kumar `abhishek.kumar@`).
+- **ICT students**: `<roll>@sot.pdpu.ac.in`, odd term. 23BIT001-050 are in Semester VII,
+  24BIT001-050 in V, 25BIT001-050 in III and 26BIT001-050 in I. Names are generated.
+- **HoD**: `mohendra.roy@sot.pdpu.ac.in`. He acts as coordinator for Core Elective and
+  Major Project, because nobody is named for them.
+- **Coordinators**, from the department's portfolio sheet:
+  - NPTEL, Open Elective and Minor: `kamal.garg@`, `abhishek.joshi@`
+  - CSSI: `kirtikant.sharma@`, `manish.mandloi@`
+  - Summer Internship: `anand.singh@`, `arpan.desai@`
+  - Minor Project and Seminar: `nitin.rajput@`, `vivek.pandit@`
+  - Mentoring: `devlina.adhikari@`
+- **Mentors** are allocated at random across the ICT faculty, excluding the HoD.
+- **Offices**: `admin@campushub.example.com`, `ict.office@campushub.example.com`,
+  `clubs@campushub.example.com`.
+
+### Demo accounts (synthetic demo — `CAMPUSHUB_SEED_SYNTHETIC=1`)
+
+The public demo portal has no real people. Its accounts are below; the sign-in
+page lists them and fills the form on click.
 
 | Role | Email | What it demonstrates |
 |---|---|---|
