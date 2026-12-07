@@ -173,7 +173,8 @@
                   "Action": [
                     "ecs:DescribeServices",
                     "ecs:DescribeExpressGatewayService",
-                    "ecs:UpdateExpressGatewayService"
+                    "ecs:UpdateExpressGatewayService",
+                    "ecs:ListServiceDeployments"
                   ],
                   "Resource": [
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
@@ -193,7 +194,9 @@
                   "Sid": "TagApplicationRevisions",
                   "Effect": "Allow",
                   "Action": [
-                    "ecs:TagResource"
+                    "ecs:TagResource",
+                    "ecs:UntagResource",
+                    "ecs:ListTagsForResource"
                   ],
                   "Resource": [
                     "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-migration:*",
@@ -228,6 +231,95 @@
                       ]
                     }
                   }
+                },
+                {
+                  "Sid": "ResolveExistingRoleAttributes",
+                  "Effect": "Allow",
+                  "Action": [
+                    "iam:GetRole",
+                    "iam:ListAttachedRolePolicies",
+                    "iam:ListRolePolicies",
+                    "iam:GetRolePolicy"
+                  ],
+                  "Resource": [
+                    "arn:aws:iam::467894634190:role/campushub-live-TaskRole-Yqf0eSfBzxFm",
+                    "arn:aws:iam::467894634190:role/campushub-live-ExecutionRole-D1AH3f4sFFNp",
+                    "arn:aws:iam::467894634190:role/campushub-live-InfrastructureRole-PZG97QbAjAGb",
+                    "arn:aws:iam::467894634190:role/campushub-live-MigrationExecutionRole-5D46BqgSE4Gt",
+                    "arn:aws:iam::467894634190:role/campushub-live-MigrationRole-2JjnGJ2c0YOM",
+                    "arn:aws:iam::467894634190:role/campushub-demo-TaskRole-gwBSo9JSLQZ5",
+                    "arn:aws:iam::467894634190:role/campushub-demo-ExecutionRole-Ntxz7k6jbSQZ"
+                  ]
+                },
+                {
+                  "Sid": "ResolveRepositoryAttributes",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecr:DescribeRepositories",
+                    "ecr:GetLifecyclePolicy",
+                    "ecr:GetRepositoryPolicy",
+                    "ecr:ListTagsForResource"
+                  ],
+                  "Resource": "arn:aws:ecr:ap-south-1:467894634190:repository/campushub-live-repository-ljiqcob3lujk"
+                },
+                {
+                  "Sid": "ResolveDatabaseAttributes",
+                  "Effect": "Allow",
+                  "Action": [
+                    "rds:DescribeDBInstances"
+                  ],
+                  "Resource": "arn:aws:rds:ap-south-1:467894634190:db:campushub-live-postgres"
+                },
+                {
+                  "Sid": "ResolveEncryptionKeyAttributes",
+                  "Effect": "Allow",
+                  "Action": [
+                    "kms:DescribeKey",
+                    "kms:GetKeyPolicy",
+                    "kms:GetKeyRotationStatus",
+                    "kms:ListResourceTags"
+                  ],
+                  "Resource": "arn:aws:kms:ap-south-1:467894634190:key/5ef92922-6c7c-4df3-b149-7263edc70e0c"
+                },
+                {
+                  "Sid": "ObserveApplicationRollouts",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ecs:DescribeServiceDeployments",
+                    "ecs:DescribeServiceRevisions"
+                  ],
+                  "Resource": [
+                    "arn:aws:ecs:ap-south-1:467894634190:service-deployment/campushub-live/backend/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service-deployment/campushub-live/demo/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/backend/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/demo/*"
+                  ]
+                },
+                {
+                  "Sid": "ResolveDatabaseNetworkMetadata",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DescribeAccountAttributes",
+                    "ec2:DescribeAvailabilityZones",
+                    "ec2:DescribeInternetGateways",
+                    "ec2:DescribeSecurityGroups",
+                    "ec2:DescribeSubnets",
+                    "ec2:DescribeVpcs"
+                  ],
+                  "Resource": "*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:RequestedRegion": "ap-south-1"
+                    }
+                  }
+                },
+                {
+                  "Sid": "ResolveDatabaseVpcAttributes",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DescribeVpcAttribute"
+                  ],
+                  "Resource": "arn:aws:ec2:ap-south-1:467894634190:vpc/vpc-0575d91489791b334"
                 }
               ]
             }
