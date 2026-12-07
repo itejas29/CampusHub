@@ -292,7 +292,9 @@
                     "arn:aws:ecs:ap-south-1:467894634190:service-deployment/campushub-live/backend/*",
                     "arn:aws:ecs:ap-south-1:467894634190:service-deployment/campushub-live/demo/*",
                     "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/backend/*",
-                    "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/demo/*"
+                    "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/demo/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo"
                   ]
                 },
                 {
