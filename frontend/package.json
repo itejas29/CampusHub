@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "start": "vite preview --host 0.0.0.0 --port ${PORT:-5173}",
     "lint": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:live": "node scripts/dev-live.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.11",

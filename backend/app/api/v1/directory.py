@@ -73,7 +73,7 @@ def coordinators(db: DbSession, user: CurrentUser) -> list[DirectoryEntry]:
     for a in db.scalars(select(FacultyRoleAssignment).options(*faculty_load).where(
             FacultyRoleAssignment.role == AssignedRole.COORDINATOR,
             FacultyRoleAssignment.is_active.is_(True))):
-        if not a.is_current() or a.faculty is None:
+        if not a.is_current() or a.faculty is None or not a.faculty.is_active:
             continue
         entries.append(DirectoryEntry(
             kind="MODULE", **_person(a.faculty), responsibility=DOMAIN_LABELS[a.domain],
@@ -86,7 +86,7 @@ def coordinators(db: DbSession, user: CurrentUser) -> list[DirectoryEntry]:
         hod = db.scalar(select(Faculty).options(selectinload(Faculty.user),
                                                 selectinload(Faculty.department))
                         .where(Faculty.id == department.hod_faculty_id))
-        if hod is not None:
+        if hod is not None and hod.is_active:
             entries.append(DirectoryEntry(
                 kind="HOD", **_person(hod), responsibility="Head of Department",
                 responsibility_code="HOD",

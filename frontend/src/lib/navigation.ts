@@ -155,7 +155,7 @@ export const NAVIGATION: NavSection[] = [
       { label: "Overview", to: "/admin", icon: BarChart3, roles: ADMIN, end: true },
       {
         label: "Students", to: "/admin/students", icon: Users,
-        roles: ADMIN, permission: "students:read",
+        permission: "students:read",
       },
       {
         label: "Faculty", to: "/admin/faculty", icon: UserCog,

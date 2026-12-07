@@ -42,3 +42,9 @@ shell-db: ## psql inside the database container
 
 test: ## Run the backend test suite
 	$(COMPOSE) exec backend pytest -q
+
+faculty-refresh: ## Apply faculty portfolios and retire sample faculty without deleting records
+	$(COMPOSE) exec backend python -m ops.refresh_faculty --retire-samples
+
+live-ui: ## Run localhost against the live API (edits affect live data)
+	cd frontend && npm run dev:live

@@ -23,8 +23,8 @@ cp .env.example .env          # optional: the compose file has sane defaults
 docker compose up --build
 ```
 
-That single command starts PostgreSQL, applies migrations, seeds demo data and
-serves both tiers:
+That command starts a separate local stack. It preserves existing records and
+does not seed or reset the database on startup:
 
 | Service | URL |
 |---|---|
@@ -33,52 +33,37 @@ serves both tiers:
 | Interactive API docs | <http://localhost:8000/docs> |
 | Health check | <http://localhost:8000/health> |
 
-### Accounts (real ICT data — the default seed)
+### Main site and real faculty
 
-Every account starts with the password **`Campus@123`**.
+The only public portal is https://campus-hub-orcin-nine.vercel.app. Old demo URLs
+redirect there. Automatic releases deploy only the production AWS backend.
 
-- **ICT faculty**: `first.last@sot.pdpu.ac.in`, e.g. `kamal.garg@sot.pdpu.ac.in`
-  (Dr. Kirti Kant Sharma is `kirtikant.sharma@`, Dr. Abhishek S Kumar `abhishek.kumar@`).
-- **ICT students**: `<roll>@sot.pdpu.ac.in`, odd term. 23BIT001-050 are in Semester VII,
-  24BIT001-050 in V, 25BIT001-050 in III and 26BIT001-050 in I. Names are generated.
-- **HoD**: `mohendra.roy@sot.pdpu.ac.in`. He acts as coordinator for Core Elective and
-  Major Project, because nobody is named for them.
-- **Coordinators**, from the department's portfolio sheet:
-  - NPTEL, Open Elective and Minor: `kamal.garg@`, `abhishek.joshi@`
-  - CSSI: `kirtikant.sharma@`, `manish.mandloi@`
-  - Summer Internship: `anand.singh@`, `arpan.desai@`
-  - Minor Project and Seminar: `nitin.rajput@`, `vivek.pandit@`
-  - Mentoring: `devlina.adhikari@`
-- **Mentors** are allocated at random across the ICT faculty, excluding the HoD.
-- **Offices**: `admin@campushub.example.com`, `ict.office@campushub.example.com`,
-  `clubs@campushub.example.com`.
+The ICT roster contains 29 published faculty records. The 31 responsibility and
+lab assignments come from the owner's `Portfolios-v2.xlsx`, recorded with its
+SHA-256 in `backend/app/seed/sources/ict_portfolios_2026.json`. The HoD is
+`mohendra.roy@sot.pdpu.ac.in`. Faculty use their existing institutional accounts;
+no shared credentials or role shortcuts are displayed on the login page.
 
-### Demo accounts (synthetic demo — `CAMPUSHUB_SEED_SYNTHETIC=1`)
+The existing 200 student records are preserved. Their seeded names are generated;
+the faculty spreadsheet does not establish that these are verified student records.
+Import an authoritative student roster before treating those names as real people.
 
-The public demo portal has no real people. Its accounts are below; the sign-in
-page lists them and fills the form on click.
+To run the frontend locally against exactly the same API and data as the live site:
 
-| Role | Email | What it demonstrates |
-|---|---|---|
-| `STUDENT (Sem I)` | `devansh.joshi.091@campushub.example.com` | Sem I — 1st Year Induction & Foundation Core courses |
-| `STUDENT (Sem II)` | `ishaan.bhatt.041@campushub.example.com` | Sem II — 1st Year CSSI Exploration & Announcement phase |
-| `STUDENT (Sem III)` | `riya.chauhan.031@campushub.example.com` | Sem III — 2nd Year CSSI Live & Faculty Mentor mapped |
-| `STUDENT (Sem IV)` | `ananya.menon.011@campushub.example.com` | Sem IV — 2nd Year Open Elective 1 (OE1) Bidding |
-| `STUDENT (Sem V)` | `kavya.patel.051@campushub.example.com` | Sem V — 3rd Year NPTEL/MOOC & Program Elective 1 |
-| `STUDENT (Sem VI)` | `aarav.desai.001@campushub.example.com` | Sem VI — 3rd Year Allocated OE3, Minor Specialization active |
-| `STUDENT (Sem VII)` | `arjun.verma.021@campushub.example.com` | Sem VII — 4th Year Summer Industry Internship & OE4 |
-| `STUDENT (Sem VIII)` | `pooja.shah.081@campushub.example.com` | Sem VIII — 4th Year Capstone Project & Degree Completion |
-| `FACULTY` | `anand.mehta@campushub.example.com` | Mentor + CSSI Group 1, submissions awaiting review |
-| `FACULTY` + `INTERNSHIP_COORDINATOR` | `priya.nair@campushub.example.com` | Programme configuration, mentor override |
-| `FACULTY` + `DEPARTMENT_ADMIN` | `ict.office@campushub.example.com` | ICT office: department data administration; cannot appoint |
-| `FACULTY` (Open Elective coordinator) | `vikram.joshi@campushub.example.com` | Runs ICT Open Elective registration rounds |
-| `FACULTY` (Core Elective coordinator) | `leena.nambiar@campushub.example.com` | Runs ICT Core Elective registration rounds |
-| `FACULTY` (Projects coordinator) | `rakesh.bhatt@campushub.example.com` | Runs the Sem VII Minor Project / Seminar and the Sem VIII Major Project |
-| `CLUB_ADMIN` | `clubs@campushub.example.com` | Club and event management |
-| `SUPER_ADMIN` | `admin@campushub.example.com` | Everything, including the audit log |
+```bash
+cd frontend
+npm ci
+npm run dev:live
+```
 
-All seeded people, organisations and records are fictional. Emails use the
-IANA-reserved `example.com` domain so nothing can be mistaken for real data.
+This opens localhost:5173. Changes made there affect live records. No AWS database
+password is copied to the frontend. `npm run dev` still targets the separate local
+backend for isolated development and tests.
+
+To apply the same faculty source to an existing local database, without resetting
+students, run `make faculty-refresh`. It retires sample faculty accounts while
+preserving their historical records. New faculty accounts receive individual
+one-time passwords. Test fixtures remain synthetic and run only in throwaway databases.
 
 ### Live-reload development
 

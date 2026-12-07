@@ -51,7 +51,6 @@ jobs:
         env:
           VITE_API_BASE_URL: /api/v1
           VITE_DEMO_MODE: 'false'
-          VITE_DEMO_PORTAL_URL: https://campus-hub-demo.vercel.app
 
   deploy:
     # This unique check name is also required by both Vercel projects before
@@ -83,8 +82,3 @@ jobs:
         run: bash infra/aws/deploy.sh
         env:
           CAMPUSHUB_STACK: campushub-live
-      - name: Deploy isolated demo backend using the same tested image
-        run: bash infra/aws/deploy.sh
-        env:
-          CAMPUSHUB_STACK: campushub-demo
-          CAMPUSHUB_SKIP_BUILD: 'true'

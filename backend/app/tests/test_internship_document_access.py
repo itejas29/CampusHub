@@ -109,3 +109,25 @@ def test_no_screen_links_a_protected_file_without_signing_in():
                  for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
                  if plain.search(line)]
     assert offenders == []
+
+
+def test_department_head_can_download_student_documents_with_coordinator_appointed(
+        api, world, login, document, db):
+    from app.services import scope
+    scope.set_hod(db, world.departments["ICT"], world.plain.faculty)
+    db.flush()
+    response = _download(api, document.id, login(world.plain.email))
+    assert response.status_code == 200, response.text
+    assert response.content == PDF
+
+
+def test_other_department_head_cannot_download_student_document(api, world, login, document, db):
+    from app.models.identity import Department, Faculty
+    from app.models.enums import Role
+    from app.models.identity import UserRole
+    # A separate department's HoD gets no access merely by holding that title.
+    world.departments["CSE"].hod_faculty_id = world.plain.faculty.id
+    world.plain.faculty.department_id = world.departments["CSE"].id
+    db.add(UserRole(user_id=world.plain.user.id, role=Role.HOD))
+    db.flush()
+    assert _download(api, document.id, login(world.plain.email)).status_code == 403
