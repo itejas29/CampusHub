@@ -31,6 +31,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.locking import locked
 from app.core.errors import BusinessRuleError
 
@@ -147,6 +148,8 @@ def ranking_policy(program: MinorProgram) -> list[dict[str, str]]:
     cleaned: list[dict[str, str]] = []
     for entry in criteria:
         field = entry.get("field") if isinstance(entry, dict) else str(entry)
+        if field == "cpi" and not settings.ACADEMIC_GRADES_ENABLED:
+            continue
         if field not in RANKABLE_FIELDS:
             raise BusinessRuleError(
                 f"'{field}' is not a rankable field. Choose from: "
@@ -159,6 +162,8 @@ def ranking_policy(program: MinorProgram) -> list[dict[str, str]]:
                 f"Ranking direction for '{field}' must be 'asc' or 'desc'.",
             )
         cleaned.append({"field": field, "direction": direction})
+    if not cleaned:
+        raise BusinessRuleError("Configure a non-grade ranking policy before allocating seats.")
     return cleaned
 
 
@@ -171,6 +176,8 @@ def _sort_key(application: MinorApplication, criteria: list[dict[str, str]]) -> 
     key: list[Any] = []
     for entry in criteria:
         field, descending = entry["field"], entry["direction"] == "desc"
+        if field == "cpi" and not settings.ACADEMIC_GRADES_ENABLED:
+            continue
         if field == "cpi":
             raw = application.cpi_at_application
             value = float(raw) if raw is not None else None
@@ -227,7 +234,7 @@ def rank(db: Session, program: MinorProgram) -> list[RankedApplicant]:
             student_name=student.user.full_name if student and student.user else "—",
             roll_number=student.roll_number if student else "—",
             department=student.department.short_name if student and student.department else None,
-            cpi=float(cpi) if isinstance(cpi, (Decimal, float, int)) else None,
+            cpi=float(cpi) if settings.ACADEMIC_GRADES_ENABLED and isinstance(cpi, (Decimal, float, int)) else None,
             backlog_count=application.backlogs_at_application,
             preference_order=application.preference_order,
             submitted_at=application.submitted_at,

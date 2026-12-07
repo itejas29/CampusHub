@@ -6,6 +6,7 @@ import datetime as dt
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from sqlalchemy import func, select
 
+from app.core.config import settings
 from app.db.locking import locked
 from app.core.deps import CurrentStudent, CurrentUser, DbSession, require_permission
 from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
@@ -70,7 +71,7 @@ def _program_out(db, program: MinorProgram, student: Student | None = None,
         total_credits=float(program.total_credits), capacity=program.capacity,
         seats_filled=program.seats_filled, seats_available=program.seats_available,
         eligible_from_semester=program.eligible_from_semester,
-        min_cpi=float(program.min_cpi) if program.min_cpi is not None else None,
+        min_cpi=float(program.min_cpi) if settings.ACADEMIC_GRADES_ENABLED and program.min_cpi is not None else None,
         max_backlogs=program.max_backlogs,
         allocation_strategy=program.allocation_strategy,
         application_opens_at=program.application_opens_at,
@@ -102,7 +103,7 @@ def _application_out(db, app: MinorApplication) -> MinorApplicationOut:
         minor_department=program.department.name if program and program.department else None,
         preference_order=app.preference_order, status=app.status,
         cpi_at_application=(float(app.cpi_at_application)
-                            if app.cpi_at_application is not None else None),
+                            if settings.ACADEMIC_GRADES_ENABLED and app.cpi_at_application is not None else None),
         backlogs_at_application=app.backlogs_at_application,
         semester_at_application=app.semester_at_application,
         motivation=app.motivation,
@@ -237,7 +238,7 @@ def apply(payload: MinorApplyRequest, db: DbSession, student: CurrentStudent,
             student_id=student.id, minor_program_id=program.id,
             academic_year_id=program.academic_year_id, preference_order=order,
             status=MinorApplicationStatus.SUBMITTED,
-            cpi_at_application=student.cpi,
+            cpi_at_application=student.cpi if settings.ACADEMIC_GRADES_ENABLED else None,
             backlogs_at_application=student.backlog_count,
             semester_at_application=student.current_semester,
             motivation=payload.motivation, submitted_at=now,
@@ -457,6 +458,7 @@ def ranking_fields(_: CurrentUser) -> dict:
             {"field": field, "label": label,
              "default_direction": minor_service.DEFAULT_DIRECTIONS[field]}
             for field, label in minor_service.RANKABLE_FIELDS.items()
+            if settings.ACADEMIC_GRADES_ENABLED or field != "cpi"
         ],
     }
 

@@ -110,11 +110,7 @@ function Result({ result, upcoming }: {
   }
   return (
     <span className="flex w-28 items-center justify-end gap-2">
-      {result.marks !== null && <span className="tabular text-xs text-ink-muted">{result.marks}/100</span>}
-      {result.grade && (
-        <Badge tone={result.status === "PASSED" ? "success" : "danger"} className="font-mono">{result.grade}</Badge>
-      )}
-      {!result.grade && <StatusBadge status={result.status} />}
+      <StatusBadge status={result.status} />
     </span>
   );
 }

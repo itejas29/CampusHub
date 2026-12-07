@@ -8,6 +8,14 @@ from types import SimpleNamespace
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def legacy_grading_policy_tests(monkeypatch):
+    # Existing rule tests also exercise the optional legacy grading mode.
+    # Production defaults to no academic grades; dedicated tests cover that mode.
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "ACADEMIC_GRADES_ENABLED", True)
+
+
 @pytest.fixture
 def student():
     """A Semester VI ICT student, matching the seeded demo data."""

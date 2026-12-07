@@ -1,4 +1,4 @@
-import { BookMarked, CalendarClock, GraduationCap, ShieldCheck, TrendingUp } from "lucide-react";
+import { BookMarked, CalendarClock, GraduationCap, ShieldCheck } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { formatDate } from "@/lib/format";
@@ -29,7 +29,6 @@ function range(values: number[], format: (v: number) => string): string | null {
 export function MinorRules({ programs }: { programs: MinorProgram[] }) {
   if (!programs.length) return null;
 
-  const cpis = programs.map((p) => p.min_cpi).filter((v): v is number => v != null);
   const backlogs = programs.map((p) => p.max_backlogs).filter((v): v is number => v != null);
   const fromSemesters = programs.map((p) => p.eligible_from_semester);
   const continuation = shared(programs, (p) => p.continuation_rule)[0] as string | undefined;
@@ -44,8 +43,6 @@ export function MinorRules({ programs }: { programs: MinorProgram[] }) {
   const from = range(fromSemesters, (v) => `Semester ${roman(v)}`);
   if (from) rules.push({ icon: GraduationCap, label: "Eligible from", value: from });
 
-  const cpi = range(cpis, (v) => String(v));
-  if (cpi) rules.push({ icon: TrendingUp, label: "Minimum CPI", value: cpi });
 
   if (backlogs.length) {
     const b = range(backlogs, (v) => String(v));

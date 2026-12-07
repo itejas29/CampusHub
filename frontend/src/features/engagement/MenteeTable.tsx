@@ -19,14 +19,13 @@ export function MenteeTable({
         <TH width="12%">Roll no.</TH>
         <TH width="8%">Sem</TH>
         <TH width="8%">Div</TH>
-        <TH width="10%" align="right">CPI</TH>
         <TH width="10%" align="right">Backlogs</TH>
         <TH>Contact</TH>
         <TH width="12%" align="right">Open requests</TH>
       </THead>
       <TBody>
         {rows.length === 0 ? (
-          <TableEmpty colSpan={8}>
+          <TableEmpty colSpan={7}>
             {search ? `No mentees match “${search}”.` : "No mentees to show."}
           </TableEmpty>
         ) : (
@@ -44,9 +43,7 @@ export function MenteeTable({
               <TD className="tabular">{row.roll_number}</TD>
               <TD>{roman(row.semester)}</TD>
               <TD>{row.division ?? "—"}</TD>
-              <TD align="right" className="tabular font-medium">
-                {row.cpi?.toFixed(2) ?? "—"}
-              </TD>
+
               <TD align="right">
                 {row.backlog_count > 0 ? (
                   <Badge tone="warning">{row.backlog_count}</Badge>

@@ -177,24 +177,7 @@ export function StudentDashboard() {
       )}
 
       {/* Performance — every figure is the student's own record. */}
-      <section aria-label="Academic summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Cumulative CPI"
-          visual={
-            <ScoreRing
-              value={student?.cpi ?? 0} max={10} size={72} stroke={7} tone="iris"
-              label={student?.cpi != null ? `CPI ${student.cpi.toFixed(2)} out of 10` : "CPI not yet published"}
-            >
-              <span className="font-heading text-sm font-semibold tabular-nums text-ink">
-                {student?.cpi != null ? student.cpi.toFixed(2) : "—"}
-              </span>
-            </ScoreRing>
-          }
-          value={student?.cpi != null ? <>{student.cpi.toFixed(2)}<span className="ml-1 text-xs font-normal text-ink-subtle">/ 10</span></> : "—"}
-          hint={student?.cpi != null
-            ? (backlogs === 0 ? "No backlogs" : pluralise(backlogs, "backlog"))
-            : "Published after your first semester results"}
-        />
+      <section aria-label="Academic summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <MetricCard
           label="Elective choices"
           visual={
@@ -572,9 +555,9 @@ function ProfileCard({ data }: { data: Data }) {
     ["Roll number", <span key="r" className="font-mono">{student.roll_number}</span>],
     ["Semester", roman(student.current_semester)],
     ["Division", student.division ?? "—"],
+    ["Group", student.group_code ?? "—"],
     ["Batch", student.batch ?? student.admission_year],
     ["Department", student.department_code ?? "—"],
-    ["CPI", student.cpi != null ? student.cpi.toFixed(2) : "—"],
   ] : [];
 
   return (

@@ -22,6 +22,7 @@ export function StudentsAdminPage() {
   const [search, setSearch] = useState("");
 
   const [departmentId, setDepartmentId] = useState("");
+  const [status, setStatus] = useState("ACTIVE");
   const [semester, setSemester] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 25;
@@ -32,12 +33,12 @@ export function StudentsAdminPage() {
   });
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["students", search, departmentId, semester, page],
+    queryKey: ["students", search, departmentId, semester, status, page],
     queryFn: () =>
       api.get<Page<StudentRow>>(
         `/students${qs({
           q: search || undefined, department_id: departmentId || undefined,
-          semester: semester || undefined, page, page_size: pageSize,
+          semester: semester || undefined, status: status || undefined, page, page_size: pageSize,
         })}`,
       ),
   });
@@ -84,6 +85,12 @@ export function StudentsAdminPage() {
                   <option key={department.id} value={department.id}>{department.code}</option>
                 ))}
               </Select>
+              <Select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}
+                      aria-label="Filter by student status" className="w-full sm:w-36">
+                <option value="ACTIVE">Active students</option>
+                <option value="">All records</option>
+                <option value="INACTIVE">Inactive students</option>
+              </Select>
               <Select
                 value={semester}
                 onChange={(e) => { setSemester(e.target.value); setPage(1); }}
@@ -111,7 +118,7 @@ export function StudentsAdminPage() {
                 <TH width="10%">Dept</TH>
                 <TH width="8%">Sem</TH>
                 <TH width="8%">Div</TH>
-                <TH width="10%" align="right">CPI</TH>
+                <TH width="10%">Group</TH>
                 <TH width="10%" align="right">Backlogs</TH>
                 <TH width="12%">Status</TH>
                 {canManage && <TH width="10%" align="right">Account</TH>}
@@ -141,9 +148,7 @@ export function StudentsAdminPage() {
                       <TD>{student.department_code}</TD>
                       <TD>{roman(student.current_semester)}</TD>
                       <TD>{student.division ?? "—"}</TD>
-                      <TD align="right" className="tabular font-medium">
-                        {student.cpi?.toFixed(2) ?? "—"}
-                      </TD>
+                      <TD>{student.group_code ?? "—"}</TD>
                       <TD align="right">
                         {student.backlog_count > 0
                           ? <Badge tone="warning">{student.backlog_count}</Badge>

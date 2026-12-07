@@ -160,8 +160,7 @@ export function MinorsPage() {
               </div>
             ))}
             <p className="pt-1 text-xs text-ink-subtle">
-              Submitted {formatDate(data.applications[0]?.submitted_at)} · CPI recorded at
-              submission: {data.applications[0]?.cpi_at_application ?? "—"}
+              Submitted {formatDate(data.applications[0]?.submitted_at)}
             </p>
           </CardBody>
         </Card>
@@ -221,7 +220,6 @@ export function MinorsPage() {
                               {program.seats_available}/{program.capacity} seats
                             </span>
                             <span>From semester {roman(program.eligible_from_semester)}</span>
-                            {program.min_cpi && <span>Min CPI {program.min_cpi}</span>}
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
@@ -324,7 +322,7 @@ export function MinorsPage() {
 
           <Alert variant="info" className={canApply ? "mt-4" : undefined}>
             Allocation is decided by the offering department after the window
-            closes. Seat counts, CPI thresholds and backlog limits shown here
+            closes. Seat counts and backlog limits shown here
             are the configured values for each minor.
           </Alert>
         </div>
@@ -346,7 +344,6 @@ export function MinorsPage() {
                 { label: "Total credits", value: detail.total_credits },
                 { label: "Seats", value: `${detail.seats_available} of ${detail.capacity} available` },
                 { label: "Opens from", value: `Semester ${roman(detail.eligible_from_semester)}` },
-                { label: "Minimum CPI", value: detail.min_cpi ?? "Not specified" },
                 { label: "Maximum backlogs", value: detail.max_backlogs ?? "Not specified" },
                 { label: "Coordinator", value: detail.coordinator_name ?? "—" },
                 { label: "Applications close", value: formatDate(detail.application_closes_at) },

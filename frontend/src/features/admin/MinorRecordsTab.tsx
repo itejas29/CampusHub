@@ -61,7 +61,7 @@ export function MinorGradebookTab({ programs }: { programs: MinorProgram[] }) {
 
   const save = useMutation({
     mutationFn: () => api.put<GradeRow[]>(`/minors/${programId}/courses/${courseId}/results`, {
-      results: rows.map((r) => ({ enrollment_id: r.enrollment_id, marks: r.marks, grade: r.grade || null,
+      results: rows.map((r) => ({ enrollment_id: r.enrollment_id, marks: null, grade: null,
                                   status: r.status || "IN_PROGRESS" })),
     }),
     onSuccess: (data) => { setRows(data); setBanner({ tone: "success", text: "Results saved. Students see them on their minor page." }); },
@@ -70,13 +70,13 @@ export function MinorGradebookTab({ programs }: { programs: MinorProgram[] }) {
   const update = (i: number, patch: Partial<GradeRow>) => setRows((list) => list.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   if (!mine.length) {
-    return <Card><EmptyState title="No minor to grade" description="You do not coordinate a minor programme." /></Card>;
+    return <Card><EmptyState title="No minor courses to record" description="You do not coordinate a minor programme." /></Card>;
   }
   const course = program?.courses.find((c) => c.id === courseId);
   return (
     <Card>
-      <CardHeader title="Course results"
-                  description="Marks out of 100 and the grade, as your department records them. A passed course counts towards the student's credits."
+      <CardHeader title="Course completion"
+                  description="Record course completion without academic marks or grades. Completed courses count towards the student's credits."
                   action={<ProgramPicker programs={mine} value={programId} onChange={setProgramId} />} />
       <CardBody className="space-y-4">
         {banner && <Alert variant={banner.tone} onDismiss={() => setBanner(null)}>{banner.text}</Alert>}
@@ -93,8 +93,6 @@ export function MinorGradebookTab({ programs }: { programs: MinorProgram[] }) {
           <TableWrap className="rounded border border-line">
             <THead>
               <TH>Student</TH>
-              <TH width="14%">Marks</TH>
-              <TH width="12%">Grade</TH>
               <TH width="20%">Result</TH>
             </THead>
             <TBody>
@@ -103,14 +101,6 @@ export function MinorGradebookTab({ programs }: { programs: MinorProgram[] }) {
                   <TD>
                     <p className="font-medium text-ink">{row.student_name}</p>
                     <p className="font-mono text-2xs text-ink-subtle">{row.roll_number} · {row.department} · Sem {roman(row.semester)}</p>
-                  </TD>
-                  <TD>
-                    <Input aria-label={`Marks for ${row.student_name}`} inputMode="decimal" className="h-8 text-right tabular"
-                           value={row.marks ?? ""} onChange={(e) => update(i, { marks: e.target.value === "" ? null : Number(e.target.value.replace(/[^0-9.]/g, "")) })} />
-                  </TD>
-                  <TD>
-                    <Input aria-label={`Grade for ${row.student_name}`} maxLength={4} className="h-8 font-mono uppercase"
-                           value={row.grade ?? ""} onChange={(e) => update(i, { grade: e.target.value.toUpperCase() })} />
                   </TD>
                   <TD>
                     <Select aria-label={`Result for ${row.student_name}`} className="h-8 text-xs"

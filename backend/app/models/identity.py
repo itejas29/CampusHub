@@ -305,6 +305,7 @@ class Student(PKMixin, TimestampMixin, Base):
     admission_year: Mapped[int] = mapped_column(Integer, nullable=False)
     current_semester: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     division: Mapped[str | None] = mapped_column(String(10))
+    group_code: Mapped[str | None] = mapped_column(String(10))
     batch: Mapped[str | None] = mapped_column(String(20))
     # Snapshot values used for eligibility checks; the authoritative source will
     # be the examination system in a later phase.

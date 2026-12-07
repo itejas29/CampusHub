@@ -7,7 +7,7 @@ export type Role =
 export interface StudentContext {
   id: number; roll_number: string; program_id: number; program_name: string | null;
   department_id: number; department_code: string | null; current_semester: number;
-  division: string | null; batch: string | null; cpi: number | null;
+  division: string | null; group_code?: string | null; batch: string | null; cpi: number | null;
   backlog_count: number; admission_year: number;
   /** Semester-gated sections currently applicable — see lib/navigation.ts. */
   visible_sections: string[];
@@ -747,7 +747,7 @@ export interface StudentRow {
   avatar_url: string | null; roll_number: string; enrollment_number: string | null;
   program_id: number; program_name: string | null; department_id: number;
   department_code: string | null; admission_year: number; current_semester: number;
-  division: string | null; batch: string | null; cpi: number | null;
+  division: string | null; group_code?: string | null; batch: string | null; cpi: number | null;
   backlog_count: number; is_year_back?: boolean; year_back_reason?: string | null;
   status: string;
 }
@@ -1116,7 +1116,7 @@ export interface ProfilePersonal {
   roll_number: string; enrollment_number: string | null;
   program_name: string | null; program_code: string | null;
   department_code: string | null; school: string | null;
-  batch: string | null; division: string | null;
+  batch: string | null; division: string | null; group_code?: string | null;
   admission_year: number; current_semester: number; status: string;
 }
 

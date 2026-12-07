@@ -553,3 +553,25 @@ Minimalism/Swiss style, dense dashboard spacing, institutional navy `#1E3A5F`
 with action blue `#2563EB`, Lexend + Source Sans 3 + JetBrains Mono, Lucide
 icons. Light and dark themes share one token set; components reference semantic
 token names only. Every route was checked for horizontal overflow at 375px.
+
+
+### Private student roster imports
+
+Official student lists stay in the gitignored `backend/app/seed/private/` folder.
+`python -m ops.import_student_roster <private-json>` validates an ICT Semester 7
+roster without changing the database. `--apply --retire-missing` updates matches
+by roll number, adds missing accounts, archives absent Semester 7 accounts, and
+preserves existing IDs and linked records. Other semesters stay enrolled.
+Teaching groups are stored separately from admission batches. Older roll-number
+years retain Semester 7 when the official list says so.
+
+Live imports read an encrypted private S3 object under `migration/`, verify its
+checksum, and require a recovery backup upload before applying any changes.
+Temporary passwords are handed over privately and must be changed at first login.
+The public repository contains generic import code and synthetic tests only.
+
+Academic grades/CPI are disabled by default (`ACADEMIC_GRADES_ENABLED=false`).
+The portal records course completion without academic marks, ignores CPI in
+minor eligibility/ranking, and retains internship evaluation scores. A configured
+non-grade ranking policy is still required for seat allocation; disabling grades
+does not invent a replacement allocation rule.

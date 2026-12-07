@@ -58,7 +58,7 @@ export function MinorAdminPage() {
           { key: "allocation", label: "Allocation round" },
           { key: "programs", label: "Minor programmes", count: programs.data?.length },
           { key: "syllabus", label: "Syllabus" },
-          { key: "results", label: "Results" },
+          { key: "results", label: "Course completion" },
           { key: "fees", label: "Fees" },
         ]}
         active={tab}
@@ -106,14 +106,13 @@ export function MinorAdminPage() {
                 <TH width="11%">Roll no.</TH>
                 <TH width="8%" align="center">Pref.</TH>
                 <TH>Minor</TH>
-                <TH width="8%" align="right">CPI</TH>
                 <TH width="9%" align="right">Backlogs</TH>
                 <TH width="12%">Status</TH>
                 <TH width="10%" align="right">Decide</TH>
               </THead>
               <TBody>
                 {applications.data.length === 0 ? (
-                  <TableEmpty colSpan={8}>Nothing to review.</TableEmpty>
+                  <TableEmpty colSpan={7}>Nothing to review.</TableEmpty>
                 ) : (
                   applications.data.map((application) => (
                     <TR key={application.id}>
@@ -129,9 +128,6 @@ export function MinorAdminPage() {
                         <span className="block text-2xs text-ink-subtle">
                           {application.minor_department}
                         </span>
-                      </TD>
-                      <TD align="right" className="tabular font-medium">
-                        {application.cpi_at_application?.toFixed(2) ?? "—"}
                       </TD>
                       <TD align="right" className="tabular">
                         {application.backlogs_at_application ?? "—"}
@@ -186,7 +182,6 @@ export function MinorAdminPage() {
                     {[
                       ["Credits", program.total_credits],
                       ["Opens from", `Sem ${roman(program.eligible_from_semester)}`],
-                      ["Min CPI", program.min_cpi ?? "—"],
                       ["Max backlogs", program.max_backlogs ?? "—"],
                       ["Strategy", program.allocation_strategy],
                       ["Closes", formatDate(program.application_closes_at)],
@@ -265,7 +260,6 @@ function DecideModal({
             { label: "Minor", value: application.minor_name },
             { label: "Offering department", value: application.minor_department },
             { label: "Preference", value: `#${application.preference_order}` },
-            { label: "CPI at application", value: application.cpi_at_application ?? "—" },
             { label: "Backlogs", value: application.backlogs_at_application ?? "—" },
             {
               label: "Semester",
