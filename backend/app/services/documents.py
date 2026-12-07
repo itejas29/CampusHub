@@ -510,6 +510,10 @@ def assert_can_read_file(db: Session, file_id: int, user: User) -> None:
         enrollment = db.get(InternshipEnrollment, enrollment_id)
         if enrollment is None:
             raise PermissionDeniedError("You do not have access to this file.")
+        department = scope.hod_department(db, user)
+        student = db.get(Student, enrollment.student_id)
+        if user.has_role(Role.HOD) and department and student and student.department_id == department.id:
+            return
         if scope.can_manage_program(db, user, enrollment.program):
             return
         from app.models.identity import Faculty

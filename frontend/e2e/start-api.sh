@@ -14,6 +14,11 @@ PORT="${E2E_API_PORT:-8100}"
 
 rm -rf "$WORK" && mkdir -p "$WORK/uploads"
 export DATABASE_URL="sqlite:///$WORK/campushub.db"
+export CAMPUSHUB_SEED_SYNTHETIC=1
+export CAMPUSHUB_SEED_SKIP_PRIVATE=1
+export DEMO_MODE=true
+export AWS_DATABASE_SECRET_ARN=""
+export STORAGE_BACKEND=local
 export LOCAL_STORAGE_DIR="$WORK/uploads"
 
 cd "$BACKEND"

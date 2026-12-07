@@ -69,6 +69,10 @@ export function HodDashboard({ departmentCode }: { departmentCode?: string }) {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <LinkButton to="/admin/students" size="sm" variant="secondary"
+                        icon={<Users className="h-3.5 w-3.5" aria-hidden />}>
+              All students
+            </LinkButton>
             <LinkButton
               to={`/admin/semester-promotion?department_id=${data.department.id}`}
               size="sm"

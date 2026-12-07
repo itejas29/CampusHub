@@ -27,7 +27,6 @@ export function AddFacultyModal({
   const [cabin, setCabin] = useState("");
   const [specialization, setSpecialization] = useState("");
   const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("Campus@123");
   const [error, setError] = useState<string | null>(null);
 
   const departments = useQuery({
@@ -42,8 +41,7 @@ export function AddFacultyModal({
     }
   }, [departments.data, departmentId]);
 
-  // Once demo accounts are off the server issues a one-time password instead
-  // of the one typed here, and returns it once.
+  // Production issues a unique temporary password, shown once.
   const [issued, setIssued] = useState<string | null>(null);
   const addFaculty = useMutation({
     mutationFn: () =>
@@ -57,7 +55,6 @@ export function AddFacultyModal({
         specialization: specialization.trim() || null,
         public_phone: phone.trim() || null,
         public_email: email.trim().toLowerCase(),
-        password: password || null,
         is_mentor: true,
       }),
     onSuccess: (created) => {
@@ -190,17 +187,7 @@ export function AddFacultyModal({
           </FormField>
         </div>
 
-        <FormField
-          label="Temporary Password"
-          hint="Used only while demo accounts are on. Otherwise the portal issues a one-time password the person replaces at first sign-in."
-        >
-          <Input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Campus@123"
-          />
-        </FormField>
+        <p className="text-xs text-ink-subtle">A one-time password is issued after creation. The faculty member must replace it at first sign-in.</p>
       </div>
     </Modal>
   );

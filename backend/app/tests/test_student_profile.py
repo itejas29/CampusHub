@@ -144,3 +144,26 @@ def test_the_profile_never_exposes_a_storage_key(api, world, login):
 def test_an_unknown_student_is_a_clean_404(api, world, login):
     response = profile(api, login(world.admin.email), 999999)
     assert response.status_code == 404
+
+
+# A department head must retain oversight when a coordinator is appointed.
+def test_hod_sees_full_student_profile_without_mentoring_or_coordinating(api, world, login, db):
+    from app.services import scope
+    scope.set_hod(db, world.departments["ICT"], world.plain.faculty)
+    db.flush()
+    response = profile(api, login(world.plain.email), world.student_a.student.id)
+    assert response.status_code == 200, response.text
+    assert set(response.json()["visible_sections"]) == {
+        "personal", "academic", "internship", "documents", "evaluation", "mentor"}
+    listing = api.get("/api/v1/students", headers=login(world.plain.email))
+    assert listing.status_code == 200
+    assert world.student_a.student.id in {s["id"] for s in listing.json()["items"]}
+
+
+def test_hod_cannot_read_another_departments_full_profile(api, world, login, db):
+    from app.services import scope
+    scope.set_hod(db, world.departments["ICT"], world.plain.faculty)
+    world.student_a.student.department_id = world.departments["CSE"].id
+    db.flush()
+    response = profile(api, login(world.plain.email), world.student_a.student.id)
+    assert response.status_code == 403

@@ -1,15 +1,6 @@
 {
-  "installCommand": "npm ci --prefix ../frontend",
-  "buildCommand": "npm run build --prefix ../frontend && cp -R ../frontend/dist dist",
+  "installCommand": "",
+  "buildCommand": "mkdir -p dist && cp index.html dist/index.html",
   "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://de-987ebdc90e334d5c8dcc6cf6a076dbbf.ecs.ap-south-1.on.aws/api/:path*"
-    },
-    {
-      "source": "/((?!assets/).*)",
-      "destination": "/index.html"
-    }
-  ]
+  "redirects": [{"source": "/:path*", "destination": "https://campus-hub-orcin-nine.vercel.app/:path*", "permanent": true}]
 }

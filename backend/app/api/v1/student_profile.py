@@ -62,6 +62,13 @@ def _visibility(db, viewer: User, student: Student) -> set[str]:
     if faculty is None:
         return set()
 
+    # The department head oversees every student, even when coordinators
+    # already hold the individual module seats. Appointments do not remove
+    # the head's read access.
+    department = scope.hod_department(db, viewer)
+    if viewer.has_role(Role.HOD) and department and department.id == student.department_id:
+        return everything
+
     granted: set[str] = set()
 
     # A department administrator over the student's own department.

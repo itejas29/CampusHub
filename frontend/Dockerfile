@@ -8,7 +8,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 EXPOSE 5173
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev:local"]
 
 # ── build: produce the static bundle ─────────────────────────────────────
 FROM node:22-alpine AS build

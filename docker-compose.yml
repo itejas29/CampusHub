@@ -54,8 +54,9 @@ services:
       STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
       LOCAL_STORAGE_DIR: /app/uploads
       SEED_DEFAULT_PASSWORD: ${SEED_DEFAULT_PASSWORD:-Campus@123}
-      # Applies migrations and loads demo data on first boot.
-      SEED_ON_START: ${SEED_ON_START:-true}
+      DEMO_MODE: "false"
+      # Local databases are never reset or reseeded on startup.
+      SEED_ON_START: ${SEED_ON_START:-false}
       PYTHONDONTWRITEBYTECODE: "1"
     ports:
       - "8000:8000"

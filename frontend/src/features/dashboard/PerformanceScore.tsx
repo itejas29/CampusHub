@@ -181,7 +181,7 @@ function HowItsScored({ policy }: { policy: ScorePolicy }) {
 function NotScored() {
   return (
     <EmptyState compact title="Not scored yet"
-                description="Real faculty are scored once the portal runs on real activity. Until then, any figure would come from demo data." />
+                description="Activity scoring has not been enabled for this faculty member." />
   );
 }
 
@@ -299,8 +299,8 @@ export function DepartmentScoresCard() {
         {!data.scores_real_faculty && (
           <p className="flex gap-2 border-b border-line bg-surface-muted/40 px-5 py-2.5 text-xs text-ink-muted">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            Only demo accounts are scored for now. Real faculty are scored once the portal
-            runs on real activity, so nobody is judged on demo data.
+            Faculty activity scoring is currently disabled. Responsibilities and student
+            records remain available.
           </p>
         )}
         <TableWrap>
