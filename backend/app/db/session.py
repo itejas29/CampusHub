@@ -2,10 +2,11 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
+from app.db.engine import make_engine
+
 
 def engine_options(url: str, *, statement_timeout_ms: int | None = None) -> dict:
     """Pool and per-connection limits (QA-18). On PostgreSQL every connection
@@ -21,7 +22,8 @@ def engine_options(url: str, *, statement_timeout_ms: int | None = None) -> dict
     return options
 
 
-engine = create_engine(settings.sqlalchemy_url, **engine_options(settings.sqlalchemy_url))
+# Built through make_engine, which adds the AWS Secrets Manager credentials.
+engine = make_engine(**engine_options(settings.sqlalchemy_url))
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False,
                             expire_on_commit=False)

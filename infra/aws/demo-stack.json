@@ -1,0 +1,629 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Isolated CampusHub public demo. Sample database, signing key, documents and service; no access to production data.",
+  "Parameters": {
+    "ImageTag": {
+      "Type": "String",
+      "Default": "demo-20261207-v2"
+    },
+    "DeployApi": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ]
+    },
+    "FrontendOrigin": {
+      "Type": "String",
+      "Default": "https://campus-hub-demo.vercel.app"
+    }
+  },
+  "Conditions": {
+    "ServeApi": {
+      "Fn::Equals": [
+        {
+          "Ref": "DeployApi"
+        },
+        "true"
+      ]
+    }
+  },
+  "Resources": {
+    "Documents": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "private authenticated student uploads",
+          "must": [
+            "private; HTTPS only; retain versions during migration"
+          ]
+        }
+      },
+      "Properties": {
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        }
+      }
+    },
+    "DocumentsPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "Documents"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "Documents",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::Sub": "${Documents.Arn}/*"
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "AppDatabaseSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "separate app credentials from database owner",
+          "must": [
+            "only application DML; owner secret reserved for migration"
+          ]
+        }
+      },
+      "Properties": {
+        "KmsKeyId": "arn:aws:kms:ap-south-1:467894634190:key/5ef92922-6c7c-4df3-b149-7263edc70e0c",
+        "Description": "CampusHub isolated sample database credentials",
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\":\"campushub_demo\"}",
+          "GenerateStringKey": "password",
+          "PasswordLength": 48,
+          "ExcludePunctuation": true
+        }
+      }
+    },
+    "TokenSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "unique production signing key",
+          "must": [
+            "never expose to frontend or logs"
+          ]
+        }
+      },
+      "Properties": {
+        "KmsKeyId": "arn:aws:kms:ap-south-1:467894634190:key/5ef92922-6c7c-4df3-b149-7263edc70e0c",
+        "Description": "CampusHub isolated demo signing key; incompatible with live tokens",
+        "GenerateSecretString": {
+          "PasswordLength": 64,
+          "ExcludePunctuation": true
+        }
+      }
+    },
+    "ApiLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/campushub/${AWS::StackName}/api"
+        },
+        "RetentionInDays": 14,
+        "KmsKeyId": "arn:aws:kms:ap-south-1:467894634190:key/5ef92922-6c7c-4df3-b149-7263edc70e0c"
+      }
+    },
+    "TaskRole": {
+      "Type": "AWS::IAM::Role",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "runtime only accesses its documents and application secret",
+          "must": [
+            "no owner credentials or artifact access"
+          ]
+        }
+      },
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "AppData",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject",
+                    "s3:DeleteObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${Documents.Arn}/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "secretsmanager:GetSecretValue"
+                  ],
+                  "Resource": {
+                    "Ref": "AppDatabaseSecret"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "kms:Decrypt"
+                  ],
+                  "Resource": "arn:aws:kms:ap-south-1:467894634190:key/5ef92922-6c7c-4df3-b149-7263edc70e0c"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ExecutionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "SigningKey",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "secretsmanager:GetSecretValue"
+                  ],
+                  "Resource": {
+                    "Ref": "TokenSecret"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "kms:Decrypt"
+                  ],
+                  "Resource": "arn:aws:kms:ap-south-1:467894634190:key/5ef92922-6c7c-4df3-b149-7263edc70e0c"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "WebApi": {
+      "Type": "AWS::ECS::ExpressGatewayService",
+      "Condition": "ServeApi",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "managed HTTPS backend for the Vercel frontend",
+          "must": [
+            "enable only after verified restore; never seed production"
+          ]
+        }
+      },
+      "Properties": {
+        "Cluster": "campushub-live",
+        "ServiceName": "demo",
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "ExecutionRole",
+            "Arn"
+          ]
+        },
+        "InfrastructureRoleArn": "arn:aws:iam::467894634190:role/campushub-live-InfrastructureRole-PZG97QbAjAGb",
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "TaskRole",
+            "Arn"
+          ]
+        },
+        "Cpu": "256",
+        "Memory": "1024",
+        "HealthCheckPath": "/health",
+        "NetworkConfiguration": {
+          "Subnets": [
+            "subnet-045e6be8dd7e44be8",
+            "subnet-0e2e214facc846198"
+          ],
+          "SecurityGroups": [
+            "sg-02ac4d52d3629a3fc"
+          ]
+        },
+        "ScalingTarget": {
+          "MinTaskCount": 1,
+          "MaxTaskCount": 1,
+          "AutoScalingMetric": "AVERAGE_CPU",
+          "AutoScalingTargetValue": 60
+        },
+        "PrimaryContainer": {
+          "Image": {
+            "Fn::Sub": "467894634190.dkr.ecr.ap-south-1.amazonaws.com/campushub-live-repository-ljiqcob3lujk:${ImageTag}"
+          },
+          "ContainerPort": 8000,
+          "AwsLogsConfiguration": {
+            "LogGroup": {
+              "Ref": "ApiLogs"
+            },
+            "LogStreamPrefix": "api"
+          },
+          "Environment": [
+            {
+              "Name": "ENVIRONMENT",
+              "Value": "production"
+            },
+            {
+              "Name": "DEBUG",
+              "Value": "false"
+            },
+            {
+              "Name": "STORAGE_BACKEND",
+              "Value": "s3"
+            },
+            {
+              "Name": "AWS_REGION",
+              "Value": {
+                "Ref": "AWS::Region"
+              }
+            },
+            {
+              "Name": "S3_BUCKET_NAME",
+              "Value": {
+                "Ref": "Documents"
+              }
+            },
+            {
+              "Name": "POSTGRES_HOST",
+              "Value": "campushub-live-postgres.c3gm8gy4644a.ap-south-1.rds.amazonaws.com"
+            },
+            {
+              "Name": "POSTGRES_DB",
+              "Value": "campushub_demo"
+            },
+            {
+              "Name": "POSTGRES_PORT",
+              "Value": "5432"
+            },
+            {
+              "Name": "POSTGRES_USER",
+              "Value": "campushub_demo"
+            },
+            {
+              "Name": "POSTGRES_PASSWORD",
+              "Value": "unused-secret-manager"
+            },
+            {
+              "Name": "POSTGRES_SSLMODE",
+              "Value": "require"
+            },
+            {
+              "Name": "AWS_DATABASE_SECRET_ARN",
+              "Value": {
+                "Ref": "AppDatabaseSecret"
+              }
+            },
+            {
+              "Name": "BACKEND_CORS_ORIGINS",
+              "Value": {
+                "Ref": "FrontendOrigin"
+              }
+            },
+            {
+              "Name": "DEMO_MODE",
+              "Value": "true"
+            },
+            {
+              "Name": "SEED_ON_START",
+              "Value": "false"
+            },
+            {
+              "Name": "RUN_MIGRATIONS",
+              "Value": "false"
+            },
+            {
+              "Name": "FORWARDED_ALLOW_IPS",
+              "Value": "10.42.0.0/16"
+            },
+            {
+              "Name": "CAMPUSHUB_SEED_SYNTHETIC",
+              "Value": "1"
+            },
+            {
+              "Name": "CAMPUSHUB_SEED_SKIP_PRIVATE",
+              "Value": "1"
+            }
+          ],
+          "Secrets": [
+            {
+              "Name": "SECRET_KEY",
+              "ValueFrom": {
+                "Ref": "TokenSecret"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SeedTask": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "Family": {
+          "Fn::Sub": "${AWS::StackName}-seed"
+        },
+        "NetworkMode": "awsvpc",
+        "RequiresCompatibilities": [
+          "FARGATE"
+        ],
+        "Cpu": "256",
+        "Memory": "1024",
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "ExecutionRole",
+            "Arn"
+          ]
+        },
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "TaskRole",
+            "Arn"
+          ]
+        },
+        "ContainerDefinitions": [
+          {
+            "Image": {
+              "Fn::Sub": "467894634190.dkr.ecr.ap-south-1.amazonaws.com/campushub-live-repository-ljiqcob3lujk:${ImageTag}"
+            },
+            "Environment": [
+              {
+                "Name": "ENVIRONMENT",
+                "Value": "production"
+              },
+              {
+                "Name": "DEBUG",
+                "Value": "false"
+              },
+              {
+                "Name": "STORAGE_BACKEND",
+                "Value": "s3"
+              },
+              {
+                "Name": "AWS_REGION",
+                "Value": {
+                  "Ref": "AWS::Region"
+                }
+              },
+              {
+                "Name": "S3_BUCKET_NAME",
+                "Value": {
+                  "Ref": "Documents"
+                }
+              },
+              {
+                "Name": "POSTGRES_HOST",
+                "Value": "campushub-live-postgres.c3gm8gy4644a.ap-south-1.rds.amazonaws.com"
+              },
+              {
+                "Name": "POSTGRES_DB",
+                "Value": "campushub_demo"
+              },
+              {
+                "Name": "POSTGRES_PORT",
+                "Value": "5432"
+              },
+              {
+                "Name": "POSTGRES_USER",
+                "Value": "campushub_demo"
+              },
+              {
+                "Name": "POSTGRES_PASSWORD",
+                "Value": "unused-secret-manager"
+              },
+              {
+                "Name": "POSTGRES_SSLMODE",
+                "Value": "require"
+              },
+              {
+                "Name": "AWS_DATABASE_SECRET_ARN",
+                "Value": {
+                  "Ref": "AppDatabaseSecret"
+                }
+              },
+              {
+                "Name": "BACKEND_CORS_ORIGINS",
+                "Value": {
+                  "Ref": "FrontendOrigin"
+                }
+              },
+              {
+                "Name": "DEMO_MODE",
+                "Value": "true"
+              },
+              {
+                "Name": "SEED_ON_START",
+                "Value": "false"
+              },
+              {
+                "Name": "RUN_MIGRATIONS",
+                "Value": "false"
+              },
+              {
+                "Name": "FORWARDED_ALLOW_IPS",
+                "Value": "10.42.0.0/16"
+              },
+              {
+                "Name": "CAMPUSHUB_SEED_SYNTHETIC",
+                "Value": "1"
+              },
+              {
+                "Name": "CAMPUSHUB_SEED_SKIP_PRIVATE",
+                "Value": "1"
+              }
+            ],
+            "Secrets": [
+              {
+                "Name": "SECRET_KEY",
+                "ValueFrom": {
+                  "Ref": "TokenSecret"
+                }
+              }
+            ],
+            "Name": "seed",
+            "Essential": true,
+            "EntryPoint": [
+              "sh",
+              "-ec"
+            ],
+            "Command": [
+              "alembic upgrade head && python -m app.seed.run"
+            ],
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "ApiLogs"
+                },
+                "awslogs-region": {
+                  "Ref": "AWS::Region"
+                },
+                "awslogs-stream-prefix": "seed"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "Documents": {
+      "Value": {
+        "Ref": "Documents"
+      }
+    },
+    "AppDatabaseSecret": {
+      "Value": {
+        "Ref": "AppDatabaseSecret"
+      }
+    },
+    "TokenSecret": {
+      "Value": {
+        "Ref": "TokenSecret"
+      }
+    },
+    "SeedTask": {
+      "Value": {
+        "Ref": "SeedTask"
+      }
+    },
+    "ApiEndpoint": {
+      "Condition": "ServeApi",
+      "Value": {
+        "Fn::GetAtt": [
+          "WebApi",
+          "Endpoint"
+        ]
+      }
+    },
+    "ApiLogGroup": {
+      "Value": {
+        "Ref": "ApiLogs"
+      }
+    },
+    "RepositoryUri": {
+      "Value": "467894634190.dkr.ecr.ap-south-1.amazonaws.com/campushub-live-repository-ljiqcob3lujk"
+    },
+    "ClusterName": {
+      "Value": "campushub-live"
+    },
+    "TaskSecurityGroup": {
+      "Value": "sg-02ac4d52d3629a3fc"
+    },
+    "PublicSubnetA": {
+      "Value": "subnet-045e6be8dd7e44be8"
+    },
+    "PublicSubnetB": {
+      "Value": "subnet-0e2e214facc846198"
+    },
+    "MigrationTaskDefinition": {
+      "Value": {
+        "Ref": "SeedTask"
+      }
+    }
+  }
+}

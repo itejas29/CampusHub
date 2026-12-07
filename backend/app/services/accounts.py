@@ -84,11 +84,14 @@ def _aware(value: dt.datetime | None) -> dt.datetime | None:
 
 def is_demo_account(user: User) -> bool:
     email = user.email.lower()
+    promoted = {value.strip().lower() for value in settings.PRODUCTION_ACCOUNT_EMAILS.split(",") if value.strip()}
+    if email in promoted:
+        return False
     return email.endswith(DEMO_DOMAIN) and not email.endswith(REAL_PLACEHOLDER_DOMAINS)
 
 
 def client_address(request) -> str:
-    """The caller's address. Behind Railway's proxy every request arrives from
+    """The caller's address. Behind the trusted proxy every request arrives from
     the proxy; the proxy appends the real client as the *last* X-Forwarded-For
     entry, which the client cannot forge (earlier entries it can)."""
     forwarded = request.headers.get("x-forwarded-for")

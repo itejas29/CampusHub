@@ -29,8 +29,10 @@ print("    database did not become ready in time", file=sys.stderr)
 sys.exit(1)
 PY
 
-echo "==> Applying database migrations"
-alembic upgrade head
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+  echo "==> Applying database migrations"
+  alembic upgrade head
+fi
 
 # Never with demo accounts switched off: that database holds real people.
 if [ "${SEED_ON_START:-false}" = "true" ] && [ "${DEMO_MODE:-true}" != "false" ]; then

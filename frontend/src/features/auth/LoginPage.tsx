@@ -4,7 +4,7 @@ import {
   ArrowRight, BookOpen, Briefcase, Eye, EyeOff, ShieldCheck, Sparkles,
   UserCheck, Users,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Alert } from "@/components/ui/Alert";
 import { CampusHubMark, EnergyGrid } from "@/components/brand/Brand";
@@ -175,20 +175,32 @@ const ADMIN_ACCOUNTS: DemoAccount[] = [
 
 const DEMO_PASSWORD = "Campus@123";
 
-/**
- * Demo sign-in shortcuts are for evaluation builds only. They show in local
- * development, or when a deployment opts in with VITE_DEMO_MODE=true — never
- * by default on a production build, where they would publish working
- * credentials on the login screen.
- */
+// Public demo credentials are only sent to the isolated demo API. The live
+// portal links to a separate origin, keeping its sessions and records separate.
 const DEMO_BUILD = import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true";
-
-type DemoCategory = "coordinators" | "students" | "admins";
+const DEMO_PORTAL = import.meta.env.VITE_DEMO_PORTAL_URL?.replace(/\/$/, "");
+const STAFF_ACCOUNTS: DemoAccount[] = [
+  { name: "Prof. Devang Solanki", role: "Faculty / Mentor", dept: "CIV", email: "devang.solanki@campushub.example.com", domain: "Review assigned students" },
+  { name: "Dr. Neha Kapoor", role: "Head of Department", dept: "ICT", email: "neha.kapoor@campushub.example.com", domain: "Appoint coordinators and manage ICT" },
+];
+const QUICK_ACCOUNTS = [
+  { label: "Student", account: STUDENT_ACCOUNTS[5], icon: BookOpen },
+  { label: "Faculty / Mentor", account: STAFF_ACCOUNTS[0], icon: Users },
+  { label: "Head of Department", account: STAFF_ACCOUNTS[1], icon: Briefcase },
+  { label: "Coordinator", account: COORDINATOR_ACCOUNTS[0], icon: UserCheck },
+  { label: "Department Admin", account: ADMIN_ACCOUNTS[0], icon: Briefcase },
+  { label: "Club Admin", account: ADMIN_ACCOUNTS[1], icon: Users },
+  { label: "Super Admin", account: ADMIN_ACCOUNTS[2], icon: ShieldCheck },
+];
+type DemoCategory = "students" | "staff" | "coordinators" | "admins";
 const DEMO_GROUPS: Record<DemoCategory, { label: string; accounts: DemoAccount[] }> = {
-  coordinators: { label: "Coordinators", accounts: COORDINATOR_ACCOUNTS },
   students: { label: "Students", accounts: STUDENT_ACCOUNTS },
+  staff: { label: "Faculty & HoD", accounts: STAFF_ACCOUNTS },
+  coordinators: { label: "Coordinators", accounts: COORDINATOR_ACCOUNTS },
   admins: { label: "Administration", accounts: ADMIN_ACCOUNTS },
 };
+const ALL_DEMO_ACCOUNTS = Object.values(DEMO_GROUPS).flatMap(group => group.accounts);
+const demoHref = (account: DemoAccount) => `${DEMO_PORTAL}/login?demo=${encodeURIComponent(account.email)}`;
 
 const inputClass =
   "h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink sm:text-sm " +
@@ -212,9 +224,46 @@ export function LoginPage() {
     queryFn: () => api.get<{ demo_mode: boolean }>("/auth/config"),
     staleTime: Infinity,
   });
-  const DEMO_MODE = DEMO_BUILD && authConfig.data?.demo_mode !== false;
+  const DEMO_MODE = DEMO_BUILD && authConfig.data?.demo_mode === true;
+  const showDemoAccounts = DEMO_MODE || !!DEMO_PORTAL;
+  const autoDemoStarted = useRef(false);
+  const demoCompleted = useRef(false);
+  const requestedEmail = new URLSearchParams(location.search).get("demo");
+  const requestedDemo = DEMO_BUILD ? ALL_DEMO_ACCOUNTS.find(item => item.email === requestedEmail) : undefined;
+  const busy = useRef(false);
+  const [demoSigningIn, setDemoSigningIn] = useState<string | null>(null);
 
-  if (status === "authenticated") {
+  const loginDemo = useCallback(async (acc: DemoAccount) => {
+    if (!DEMO_MODE || busy.current) return;
+    busy.current = true;
+    setEmail(acc.email);
+    setPassword(DEMO_PASSWORD);
+    setError(null);
+    setOpenDemoModal(false);
+    setSubmitting(true);
+    setDemoSigningIn(acc.role);
+    try {
+      await signIn(acc.email, DEMO_PASSWORD);
+      demoCompleted.current = true;
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "network", "Could not open the demo. Please try again."));
+    } finally {
+      busy.current = false;
+      setSubmitting(false);
+      setDemoSigningIn(null);
+    }
+  }, [DEMO_MODE, signIn]);
+
+  useEffect(() => {
+    if (!DEMO_MODE || status === "loading" || autoDemoStarted.current || !requestedDemo) return;
+    if (status === "authenticated" && user?.email === requestedDemo.email) return;
+    autoDemoStarted.current = true;
+    void loginDemo(requestedDemo);
+  }, [DEMO_MODE, status, requestedDemo, user?.email, loginDemo]);
+
+  const openingRequestedDemo = requestedDemo && !demoCompleted.current &&
+    (authConfig.isPending || (DEMO_MODE && user?.email !== requestedDemo.email));
+  if (status === "authenticated" && !openingRequestedDemo) {
     const state = location.state as { from?: string; forUser?: number | null } | null;
     // A page saved from someone else's session is not this person's to open:
     // a student signing in after a faculty member landed on the faculty page
@@ -225,10 +274,12 @@ export function LoginPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (busy.current) return;
     if (!email.trim() || !password) {
       setError(new ApiError(0, "validation", "Enter your university email and password."));
       return;
     }
+    busy.current = true;
     setError(null);
     setSubmitting(true);
     try {
@@ -240,15 +291,20 @@ export function LoginPage() {
           : new ApiError(0, "network", "Could not reach the server. Check your connection and try again."),
       );
     } finally {
+      busy.current = false;
       setSubmitting(false);
     }
   }
 
-  function fillDemo(acc: DemoAccount) {
-    setEmail(acc.email);
-    setPassword(DEMO_PASSWORD);
-    setError(null);
-    setOpenDemoModal(false);
+
+  function demoControl(acc: DemoAccount, children: ReactNode, className: string) {
+    return DEMO_MODE ? (
+      <button key={acc.email} type="button" onClick={() => void loginDemo(acc)} disabled={submitting} className={className}>
+        {children}
+      </button>
+    ) : (
+      <a key={acc.email} href={demoHref(acc)} className={className}>{children}</a>
+    );
   }
 
   return (
@@ -401,51 +457,29 @@ export function LoginPage() {
             </Button>
           </form>
 
-          {DEMO_MODE && (
-            <div className="mt-6 border-t border-line pt-5">
+          {showDemoAccounts && (
+            <section aria-label="Demo logins by role" className="mt-6 border-t border-line pt-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                  <UserCheck className="h-3.5 w-3.5 text-accent" aria-hidden />
-                  Demo accounts
-                  <span className="font-normal text-ink-subtle">· password {DEMO_PASSWORD}</span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setOpenDemoModal(true)}
-                  className="cursor-pointer whitespace-nowrap rounded text-xs font-semibold text-accent hover:underline"
-                >
-                  Browse all
+                <h2 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <Sparkles className="h-4 w-4 text-accent" aria-hidden /> Try a demo
+                </h2>
+                <button type="button" onClick={() => setOpenDemoModal(true)} className="min-h-11 cursor-pointer rounded px-2 text-xs font-semibold text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+                  All accounts
                 </button>
               </div>
-              <p className="mt-3 text-2xs font-semibold uppercase tracking-wide text-ink-subtle">Students by semester</p>
-              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                {STUDENT_ACCOUNTS.slice(0, 8).map((st) => (
-                  <button
-                    key={st.email}
-                    type="button"
-                    onClick={() => fillDemo(st)}
-                    className="cursor-pointer rounded-md border border-accent/20 bg-accent-soft px-1 py-1.5 text-center text-xs font-semibold text-accent transition-colors hover:border-accent/50"
-                    title={`${st.name} (${st.roll}) · ${st.domain}`}
-                  >
-                    Sem {roman(st.semester)}
-                  </button>
-                ))}
+              <p className="mb-3 text-xs leading-relaxed text-ink-subtle">
+                Choose a role to sign in instantly to a sample workspace.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {QUICK_ACCOUNTS.map(({ label, account, icon: Icon }) => demoControl(account, <>
+                  <Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                  <span>{label}</span>
+                  <ArrowRight className="ml-auto h-3.5 w-3.5 shrink-0 text-ink-subtle" aria-hidden />
+                </>, "flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left text-xs font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-accent-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"))}
               </div>
-              <p className="mt-3 text-2xs font-semibold uppercase tracking-wide text-ink-subtle">Coordinators</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {COORDINATOR_ACCOUNTS.slice(0, 3).map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => fillDemo(acc)}
-                    className="cursor-pointer rounded-md border border-line bg-surface-muted px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
-                    title={`${acc.name} · ${acc.role}`}
-                  >
-                    {acc.role}
-                  </button>
-                ))}
-              </div>
-            </div>
+              <p className="mt-3 text-xs text-ink-subtle">Demo password: <code className="font-semibold text-ink">{DEMO_PASSWORD}</code></p>
+              <p role="status" aria-live="polite" className="mt-1 text-xs text-accent">{demoSigningIn ? `Opening ${demoSigningIn} demo…` : "Sample accounts and data · separate from the live portal"}</p>
+            </section>
           )}
 
           <p className="mt-6 text-center text-xs text-ink-subtle">
@@ -454,23 +488,22 @@ export function LoginPage() {
         </motion.div>
       </main>
 
-      {DEMO_MODE && (
+      {showDemoAccounts && (
         <Modal
           open={openDemoModal}
           onClose={() => setOpenDemoModal(false)}
           title="Demo accounts"
-          description={`Choose an account to fill the form. Every account uses the password ${DEMO_PASSWORD}.`}
+          description={`Choose an account to sign in instantly. Demo password: ${DEMO_PASSWORD}. Sample data only.`}
           size="lg"
         >
-          <div role="tablist" aria-label="Account type" className="-mt-1 mb-4 inline-flex rounded-lg bg-surface-muted p-0.5">
+          <div role="group" aria-label="Account type" className="-mt-1 mb-4 flex flex-wrap gap-1 rounded-lg bg-surface-muted p-0.5">
             {(Object.keys(DEMO_GROUPS) as DemoCategory[]).map((key) => (
               <button
                 key={key}
                 type="button"
-                role="tab"
-                aria-selected={demoCategory === key}
+                aria-pressed={demoCategory === key}
                 onClick={() => setDemoCategory(key)}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer min-h-11 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                   demoCategory === key ? "bg-surface text-ink shadow-xs" : "text-ink-subtle hover:text-ink"
                 }`}
               >
@@ -479,13 +512,7 @@ export function LoginPage() {
             ))}
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {DEMO_GROUPS[demoCategory].accounts.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => fillDemo(acc)}
-                className="group flex min-w-0 cursor-pointer flex-col rounded-xl border border-line bg-surface p-3 text-left transition-all hover:-translate-y-px hover:border-accent/50 hover:shadow-card-hover"
-              >
+            {DEMO_GROUPS[demoCategory].accounts.map((acc) => demoControl(acc, <>
                 <span className="flex items-start justify-between gap-2">
                   <span className="min-w-0 truncate text-sm font-semibold text-ink group-hover:text-accent" title={acc.name}>
                     {acc.name}
@@ -497,8 +524,7 @@ export function LoginPage() {
                 <span className="mt-0.5 text-xs font-medium text-ink-muted">{acc.role}</span>
                 <span className="mt-0.5 truncate font-mono text-2xs text-ink-subtle" title={acc.email}>{acc.email}</span>
                 <span className="mt-2 border-t border-line pt-1.5 text-2xs text-ink-subtle">{acc.domain}</span>
-              </button>
-            ))}
+              </>, "group flex min-w-0 cursor-pointer flex-col rounded-xl border border-line bg-surface p-3 text-left transition-all hover:-translate-y-px hover:border-accent/50 hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"))}
           </div>
         </Modal>
       )}

@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
     DATABASE_URL: str | None = None
+    POSTGRES_SSLMODE: str = "prefer"
+    # Resolved by the database connection factory; never placed in a public URL.
+    AWS_DATABASE_SECRET_ARN: str = ""
 
     # --- overload (QA-18; see core/overload.py) -----------------------------
     #: PostgreSQL cancels a statement running longer than this (0 = no limit).
@@ -98,6 +101,8 @@ class Settings(BaseSettings):
     #: account cannot be given a password — anyone with the demo password could
     #: otherwise take it over.
     DEMO_MODE: bool = True
+    # Explicitly promoted existing accounts, after replacing their demo password.
+    PRODUCTION_ACCOUNT_EMAILS: str = ""
 
     @model_validator(mode="after")
     def _production_needs_a_real_secret(self) -> "Settings":
@@ -124,10 +129,14 @@ class Settings(BaseSettings):
             elif url.startswith("postgresql://") and not url.startswith("postgresql+psycopg://"):
                 url = url.replace("postgresql://", "postgresql+psycopg://", 1)
             return url
-        return (
-            f"postgresql+psycopg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-        )
+        from sqlalchemy.engine import URL
+
+        return URL.create(
+            "postgresql+psycopg", username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD, host=self.POSTGRES_HOST,
+            port=self.POSTGRES_PORT, database=self.POSTGRES_DB,
+            query={"sslmode": self.POSTGRES_SSLMODE},
+        ).render_as_string(hide_password=False)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

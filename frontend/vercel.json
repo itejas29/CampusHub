@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://ba-165bdea1075744ef9ae3c132c5ceeb38.ecs.ap-south-1.on.aws/api/:path*"
+    },
+    {
       "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
@@ -31,7 +35,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://campushub-production-f100.up.railway.app https://api.campushub.pdeu.ac.in; connect-src 'self' https://campushub-production-f100.up.railway.app https://api.campushub.pdeu.ac.in; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ba-165bdea1075744ef9ae3c132c5ceeb38.ecs.ap-south-1.on.aws https://api.campushub.pdeu.ac.in; connect-src 'self' https://ba-165bdea1075744ef9ae3c132c5ceeb38.ecs.ap-south-1.on.aws https://api.campushub.pdeu.ac.in; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
     }
