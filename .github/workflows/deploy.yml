@@ -1,0 +1,90 @@
+name: CampusHub continuous deployment
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel a migration or deployment in flight. The next release waits.
+concurrency:
+  group: campushub-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: CampusHub tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install backend test dependencies
+        run: python -m pip install -r backend/requirements-dev.txt
+      - name: Test deployment task preparation
+        run: python infra/aws/test_prepare_migration.py
+      - name: Test backend and isolated sample seed
+        working-directory: backend
+        run: python -m pytest app/tests -q
+        env:
+          DEMO_MODE: 'true'
+          CAMPUSHUB_SEED_SKIP_PRIVATE: '1'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+      - name: Build frontend
+        run: npm run build --prefix frontend
+        env:
+          VITE_API_BASE_URL: /api/v1
+          VITE_DEMO_MODE: 'false'
+          VITE_DEMO_PORTAL_URL: https://campus-hub-demo.vercel.app
+
+  deploy:
+    # This unique check name is also required by both Vercel projects before
+    # their production frontend builds can replace the current live versions.
+    name: CampusHub AWS release
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-south-1
+      CAMPUSHUB_AWS_ACCOUNT: '467894634190'
+      CAMPUSHUB_IMAGE_TAG: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Authenticate to AWS with short-lived GitHub identity
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+          allowed-account-ids: '467894634190'
+          role-session-name: CampusHub-${{ github.run_id }}
+      - name: Deploy live backend and run migrations
+        run: bash infra/aws/deploy.sh
+        env:
+          CAMPUSHUB_STACK: campushub-live
+      - name: Deploy isolated demo backend using the same tested image
+        run: bash infra/aws/deploy.sh
+        env:
+          CAMPUSHUB_STACK: campushub-demo
+          CAMPUSHUB_SKIP_BUILD: 'true'

@@ -65,6 +65,12 @@ export function AppShell() {
           collapsed={sidebarCollapsed}
           onToggleCollapse={toggleSidebar}
         />
+        {import.meta.env.VITE_DEMO_MODE === "true" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-accent/20 bg-accent-soft px-4 py-2 text-xs text-ink sm:px-6">
+            <p><strong>Demo workspace</strong> · Sample accounts and data</p>
+            <a href={import.meta.env.VITE_LIVE_PORTAL_URL || "/login"} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2">Return to live portal</a>
+          </div>
+        )}
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-24 pt-6 outline-none sm:px-6 sm:py-7">
           <div className="mx-auto w-full max-w-[84rem]">
             {/*

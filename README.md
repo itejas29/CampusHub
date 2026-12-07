@@ -484,23 +484,12 @@ already provides.
 
 ---
 
-## Future AWS deployment
+## Deployment
 
-The application is written so this becomes configuration, not a rewrite:
-
-```
-Route 53 → CloudFront ──► S3            (frontend bundle)
-                     └──► ALB → EC2/ECS (FastAPI containers)
-                                  ├──► RDS PostgreSQL (Multi-AZ)
-                                  ├──► S3              (uploaded documents)
-                                  ├──► Secrets Manager (SECRET_KEY, DB creds)
-                                  └──► CloudWatch      (logs, metrics, alarms)
-```
-
-Switching file storage to S3 is `STORAGE_BACKEND=s3` plus `S3_BUCKET_NAME` —
-business code references `files.id`, never a filesystem path. Prefer an
-instance/task IAM role over static keys; the S3 backend already falls back to
-the role when no keys are set.
+The frontend stays on Vercel. The backend is deployed to AWS with ECS Express
+Mode, private RDS PostgreSQL, S3 documents, Secrets Manager, and CloudWatch.
+See [AWS deployment and recovery](docs/aws-deployment.md) for the migrated data,
+operator access, Free-plan limits, and the update command.
 
 ---
 

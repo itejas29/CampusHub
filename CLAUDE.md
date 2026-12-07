@@ -502,7 +502,7 @@ Phase 4 closed two real vulnerabilities. Do not undo them.
 6. **Sign-in is throttled** (`services/accounts.py`, table `login_throttle`):
    5 failures per account per address, 20 per account anywhere, 100 per
    address, each in 15 minutes. The client address is the *last*
-   X-Forwarded-For entry (Railway's proxy adds it). Demo accounts, while
+   X-Forwarded-For entry (the trusted proxy adds it). Demo accounts, while
    `DEMO_MODE` is on, count only under the address.
 7. **A password change ends every other session**: tokens carry the
    account's session version (`sv`), bumped by any change or reset.

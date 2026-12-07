@@ -84,7 +84,10 @@ FACULTY = [
 #   * they hold no coordinator or HoD role — the source names none. Those stay
 #     on the demo personas above (marked `is_demo`) until the department
 #     confirms who holds them.
+import os as _os
 import json as _json
+
+SYNTHETIC_ONLY = _os.environ.get("CAMPUSHUB_SEED_SYNTHETIC") == "1"
 from pathlib import Path as _Path
 
 ICT_FACULTY_SOURCE = _json.loads(
@@ -93,7 +96,7 @@ ICT_FACULTY_SOURCE = _json.loads(
 #: employee code -> the published record, for the details FACULTY's tuple lacks.
 ICT_FACULTY_DETAILS: dict[str, dict] = {}
 ICT_FACULTY_ROSTER = []
-for _i, _f in enumerate(ICT_FACULTY_SOURCE["faculty"], 1):
+for _i, _f in enumerate([] if SYNTHETIC_ONLY else ICT_FACULTY_SOURCE["faculty"], 1):
     _code = f"ICT-P-{_i:02d}"
     _local = (_f["official_email"] or _f["name"].replace(" ", ".")).split("@")[0].lower()
     ICT_FACULTY_DETAILS[_code] = _f
@@ -105,7 +108,15 @@ for _i, _f in enumerate(ICT_FACULTY_SOURCE["faculty"], 1):
         _code, "ICT", _f["designation"], None,
         "; ".join(_f["research_areas"])[:255] or None, [],
     ))
-FACULTY = FACULTY + ICT_FACULTY_ROSTER
+SYNTHETIC_MENTORS = [
+    (f"Sample Mentor {index:02d}", f"mentor.{index:02d}@campushub.example.com",
+     f"ICT-D-{index:02d}", "ICT", "Assistant Professor", None, "Demo mentoring", [])
+    for index in range(1, 33)
+] if SYNTHETIC_ONLY else []
+FACULTY = FACULTY + ICT_FACULTY_ROSTER + SYNTHETIC_MENTORS
+if SYNTHETIC_ONLY:
+    FACULTY.append(("Dr. Neha Kapoor", "neha.kapoor@campushub.example.com", "ICT-F-108", "ICT",
+                    "Professor", "6-101", "Computer Science", []))
 
 # Coordination is scoped: (employee code, domain, department code or None).
 # Deliberately split across faculty and departments so the scope rules are
@@ -122,7 +133,7 @@ FACULTY = FACULTY + ICT_FACULTY_ROSTER
 HEADS_OF_DEPARTMENT = {
     # Dr. Mohendra Roy — confirmed by the department through the project owner
     # on 2026-10-17 (PDEU's public faculty list does not name the HoD).
-    "ICT": "ICT-P-18",
+    "ICT": "ICT-F-108" if SYNTHETIC_ONLY else "ICT-P-18",
 }
 
 #: Department office accounts: day-to-day data administration, separate from the
@@ -181,7 +192,7 @@ ROLE_ASSIGNMENTS = [
 # and the students they are given in the demo are generated.
 ROLE_ASSIGNMENTS += [
     (code, "MENTOR", domain, "ICT")
-    for _n, _e, code, *_ in ICT_FACULTY_ROSTER
+    for _n, _e, code, *_ in ICT_FACULTY_ROSTER + SYNTHETIC_MENTORS
     # The HoD takes no mentees, so is never in a mentor pool.
     if code not in HEADS_OF_DEPARTMENT.values()
     for domain in ("SUMMER_INTERNSHIP", "CSSI", "PROJECT", "MAJOR_PROJECT")
@@ -195,7 +206,7 @@ ROLE_ASSIGNMENTS += [
 
 #: Roles held by real people, each with how it was confirmed. A real person may
 #: hold a role only if it is recorded here — see test_real_faculty_roster.
-CONFIRMED_REAL_ROLES = {
+CONFIRMED_REAL_ROLES = {} if SYNTHETIC_ONLY else {
     "ICT-P-18": ("HOD", "ICT", "Confirmed by the department via the project owner, 2026-10-17"),
 }
 
@@ -362,7 +373,7 @@ def generate_program_cohort(rng, prefix, admission_year, semester, divisions,
 _PRIVATE = _Path(__file__).parent / "private"
 # CAMPUSHUB_SEED_SKIP_PRIVATE=1 seeds a fully synthetic database (staging, load
 # and concurrency tests) even on a machine that holds the private lists.
-REAL_STUDENTS = [] if __import__("os").environ.get("CAMPUSHUB_SEED_SKIP_PRIVATE") == "1" else [
+REAL_STUDENTS = [] if SYNTHETIC_ONLY or _os.environ.get("CAMPUSHUB_SEED_SKIP_PRIVATE") == "1" else [
     s for f in sorted(_PRIVATE.glob("ict_students_*.json"))
     for s in _json.loads(f.read_text(encoding="utf-8"))["students"]
 ]
