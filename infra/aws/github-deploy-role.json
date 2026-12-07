@@ -126,7 +126,8 @@
                   "Resource": [
                     "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-migration:*",
                     "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-backend:*",
-                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-demo-seed:*"
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-demo-seed:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-demo:*"
                   ]
                 },
                 {
@@ -205,7 +206,8 @@
                     "arn:aws:ecs:ap-south-1:467894634190:task/campushub-live/*",
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo",
-                    "arn:aws:ecs:ap-south-1:467894634190:gateway/*"
+                    "arn:aws:ecs:ap-south-1:467894634190:gateway/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-demo:*"
                   ]
                 },
                 {
