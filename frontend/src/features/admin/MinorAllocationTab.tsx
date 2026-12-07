@@ -14,8 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import type { MinorAllocationPreview, MinorAllocationResult, MinorProgram } from "@/types";
 
 /**
- * Minor Specialisation is the only module permitted to rank on CPI, and the
- * ranking rule is the department's, not this application's — so the screen
+ * The ranking rule is the department's, not this application's — so the screen
  * always states which criteria produced the order shown.
  */
 export function MinorAllocationTab({ programs }: { programs: MinorProgram[] }) {
@@ -104,7 +103,7 @@ export function MinorAllocationTab({ programs }: { programs: MinorProgram[] }) {
               <p className="font-medium">No ranking policy is configured for this minor.</p>
               <p className="mt-1">
                 CampusHub ships no default formula — the department states its own
-                criteria (for example CPI, then fewest backlogs, then preference
+                criteria (for example preference, then fewest backlogs, then submission
                 order) before a round can be run.
               </p>
             </Alert>
@@ -159,14 +158,13 @@ export function MinorAllocationTab({ programs }: { programs: MinorProgram[] }) {
                   <TH width="6%">Rank</TH>
                   <TH>Student</TH>
                   <TH width="12%">Department</TH>
-                  <TH width="8%">CPI</TH>
                   <TH width="10%">Backlogs</TH>
                   <TH width="10%">Preference</TH>
                   <TH width="16%">Outcome</TH>
                 </THead>
                 <TBody>
                   {data.ranking.length === 0 ? (
-                    <TableEmpty colSpan={7}>No submitted applications to rank.</TableEmpty>
+                    <TableEmpty colSpan={6}>No submitted applications to rank.</TableEmpty>
                   ) : (
                     data.ranking.map((row) => (
                       <TR
@@ -182,7 +180,6 @@ export function MinorAllocationTab({ programs }: { programs: MinorProgram[] }) {
                           </p>
                         </TD>
                         <TD className="text-ink-muted">{row.department ?? "—"}</TD>
-                        <TD className="tabular">{row.cpi ?? "—"}</TD>
                         <TD className="tabular">{row.backlog_count ?? "—"}</TD>
                         <TD className="tabular">{row.preference_order}</TD>
                         <TD>
@@ -201,7 +198,7 @@ export function MinorAllocationTab({ programs }: { programs: MinorProgram[] }) {
                 <ListOrdered className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="min-w-0">
                   This is a preview — nothing is written until you run the round.
-                  CPI is used here because it is the Minor Specialisation policy;
+                  Only the configured non-grade criteria are used;
                   elective allocation never considers it.
                 </span>
               </p>

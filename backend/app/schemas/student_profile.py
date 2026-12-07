@@ -27,6 +27,7 @@ class ProfilePersonal(BaseModel):
     school: str | None = None
     batch: str | None = None
     division: str | None = None
+    group_code: str | None = None
     admission_year: int
     current_semester: int
     status: StudentStatus

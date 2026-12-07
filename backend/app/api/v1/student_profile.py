@@ -17,6 +17,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 from sqlalchemy import select
 
+from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import NotFoundError, PermissionDeniedError
 from app.models.academics import (
@@ -143,7 +144,7 @@ def student_profile(student_id: int, db: DbSession,
         program_code=program.code if program else None,
         department_code=department.code if department else None,
         school=department.school if department else None,
-        batch=student.batch, division=student.division,
+        batch=student.batch, division=student.division, group_code=student.group_code,
         admission_year=student.admission_year,
         current_semester=student.current_semester, status=student.status,
     )
@@ -208,7 +209,7 @@ def _academic(db, student: Student) -> ProfileAcademic:
         batch_label=(f"{curriculum.effective_from_year}"
                      f"{'–' + str(curriculum.effective_to_year) if curriculum and curriculum.effective_to_year else ' onward'}"
                      if curriculum else None),
-        cpi=float(student.cpi) if student.cpi is not None else None,
+        cpi=float(student.cpi) if settings.ACADEMIC_GRADES_ENABLED and student.cpi is not None else None,
         backlog_count=student.backlog_count,
         current_semester_components=[
             {"code": c.code, "title": c.title, "type": c.component_type.value,

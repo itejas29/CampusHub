@@ -446,14 +446,13 @@ export function SemesterPromotionPage() {
                 <TH width="11%">Roll no.</TH>
                 <TH width="10%">Programme</TH>
                 <TH width="7%">Div</TH>
-                <TH width="8%" align="right">CPI</TH>
                 <TH width="8%" align="right">Backlogs</TH>
                 <TH width="13%">Standing</TH>
                 <TH width="12%" align="right">Year back</TH>
               </THead>
               <TBody>
                 {filteredCandidates.length === 0 ? (
-                  <TableEmpty colSpan={9}>No students match this filter.</TableEmpty>
+                  <TableEmpty colSpan={8}>No students match this filter.</TableEmpty>
                 ) : (
                   filteredCandidates.map((student) => {
                     const checked = student.eligible_for_promotion && !heldIds.has(student.id);
@@ -495,9 +494,6 @@ export function SemesterPromotionPage() {
                         <TD className="font-mono text-xs tabular">{student.roll_number}</TD>
                         <TD className="text-xs text-ink-muted">{student.program_code ?? "—"}</TD>
                         <TD className="text-xs">{student.division ?? "—"}</TD>
-                        <TD align="right" className="tabular text-xs font-medium">
-                          {student.cpi?.toFixed(2) ?? "—"}
-                        </TD>
                         <TD align="right">
                           {student.backlog_count > 0 ? (
                             <Badge tone="warning">{student.backlog_count}</Badge>

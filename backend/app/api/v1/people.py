@@ -137,7 +137,7 @@ def create_student(
         enrollment_number=payload.enrollment_number, program_id=payload.program_id,
         department_id=payload.department_id, admission_year=payload.admission_year,
         current_semester=payload.current_semester, division=payload.division,
-        batch=payload.batch, cpi=payload.cpi,
+        batch=payload.batch, cpi=payload.cpi if settings.ACADEMIC_GRADES_ENABLED else None,
     )
     db.add(student)
     db.flush()
@@ -161,6 +161,8 @@ def update_student(
         raise NotFoundError("Student not found.")
     _assert_manages_department(db, user, student.department_id)
     changes = payload.model_dump(exclude_unset=True)
+    if not settings.ACADEMIC_GRADES_ENABLED:
+        changes.pop("cpi", None)
     for field in ("full_name", "phone"):
         if field in changes:
             setattr(student.user, field, changes.pop(field))

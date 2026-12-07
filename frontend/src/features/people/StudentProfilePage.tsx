@@ -96,6 +96,7 @@ export function StudentProfilePage() {
           {personal.division && (
             <Badge tone="neutral">Division {personal.division}</Badge>
           )}
+          {personal.group_code && <Badge tone="neutral">Group {personal.group_code}</Badge>}
           {personal.batch && <Badge tone="neutral">Batch {personal.batch}</Badge>}
           <Badge tone={personal.status === "ACTIVE" ? "success" : "neutral"}>
             {personal.status.toLowerCase()}
@@ -124,12 +125,10 @@ export function StudentProfilePage() {
 
       {active === "academic" && academic && (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <StatTile label="Curriculum"
                       value={academic.curriculum_version ?? "Not published"}
                       hint={academic.batch_label} />
-            <StatTile label="CPI" value={academic.cpi?.toFixed(2) ?? "—"}
-                      hint="Minor eligibility only" />
             <StatTile label="Backlogs" value={academic.backlog_count} />
             <StatTile label="Minor" value={academic.minor_name ?? "None"}
                       hint={academic.minor_status} />

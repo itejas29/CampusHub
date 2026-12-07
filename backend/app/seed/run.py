@@ -1104,7 +1104,7 @@ def seed(db: Session) -> None:
                                            admission_year=real["admission_year"], name=label))
                     db.flush()
             user = make_user(db, name=real["name"],
-                             email=f"{real['roll_number'].lower()}@students.campushub.example.com",
+                             email=f"{real['roll_number'].lower()}@sot.pdpu.ac.in",
                              roles=[Role.STUDENT], phone=None)
             # Real people never sign in to a demo.
             user.hashed_password = hash_password(secrets.token_urlsafe(32))
@@ -1112,7 +1112,7 @@ def seed(db: Session) -> None:
                 user_id=user.id, roll_number=real["roll_number"],
                 program_id=programs["B.TECH-ICT"].id, department_id=departments["ICT"].id,
                 admission_year=real["admission_year"], current_semester=real["semester"],
-                division=real["division"],
+                division=real["division"], group_code=real.get("group"),
                 batch=f"{real['admission_year']}-{real['admission_year'] + 4}",
                 cpi=None, backlog_count=0,   # not in the list; nothing is invented
             )

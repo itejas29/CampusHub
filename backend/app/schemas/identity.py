@@ -99,6 +99,7 @@ class StudentOut(ORMModel):
     admission_year: int
     current_semester: int
     division: str | None = None
+    group_code: str | None = None
     batch: str | None = None
     cpi: float | None = None
     backlog_count: int
@@ -129,6 +130,7 @@ class StudentCreate(BaseModel):
     admission_year: int = Field(ge=2000, le=2100)
     current_semester: int = Field(default=1, ge=1, le=12)
     division: optional(identifier(10)) = None
+    group_code: optional(identifier(10)) = None
     batch: optional(line(20)) = None
     phone: optional(Phone) = None
     cpi: float | None = Field(default=None, ge=0, le=10)
@@ -139,6 +141,7 @@ class StudentUpdate(BaseModel):
     phone: optional(Phone) = None
     current_semester: int | None = Field(default=None, ge=1, le=12)
     division: optional(identifier(10)) = None
+    group_code: optional(identifier(10)) = None
     batch: optional(line(20)) = None
     cpi: float | None = Field(default=None, ge=0, le=10)
     backlog_count: int | None = Field(default=None, ge=0)

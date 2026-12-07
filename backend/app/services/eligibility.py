@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.academics import (
     Course, CourseOffering, Curriculum, CurriculumComponent, as_utc,
 )
@@ -172,7 +173,7 @@ def check_minor_eligibility(
         reasons.append("A minor must be taken from a department other than your own.")
     if minor.excluded_department_ids and student.department_id in minor.excluded_department_ids:
         reasons.append("Students of your department are not eligible for this minor.")
-    if minor.min_cpi is not None:
+    if settings.ACADEMIC_GRADES_ENABLED and minor.min_cpi is not None:
         if student.cpi is None:
             reasons.append(f"A CPI of at least {minor.min_cpi} is required; "
                            "your CPI is not on record yet.")

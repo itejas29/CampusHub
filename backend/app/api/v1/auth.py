@@ -104,9 +104,9 @@ def build_current_user(db, user: User) -> CurrentUserOut:
             program_name=student.program.name if student.program else None,
             department_id=student.department_id,
             department_code=student.department.code if student.department else None,
-            current_semester=student.current_semester, division=student.division,
+            current_semester=student.current_semester, division=student.division, group_code=student.group_code,
             batch=student.batch,
-            cpi=float(student.cpi) if student.cpi is not None else None,
+            cpi=float(student.cpi) if settings.ACADEMIC_GRADES_ENABLED and student.cpi is not None else None,
             backlog_count=student.backlog_count,
             admission_year=student.admission_year,
         )

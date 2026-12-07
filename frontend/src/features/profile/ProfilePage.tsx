@@ -216,8 +216,8 @@ export function ProfilePage() {
                     { label: "Department", value: user.student.department_code },
                     { label: "Semester", value: roman(user.student.current_semester) },
                     { label: "Division", value: user.student.division },
+                    { label: "Group", value: user.student.group_code },
                     { label: "Batch", value: user.student.batch },
-                    { label: "CPI", value: user.student.cpi?.toFixed(2) },
                     { label: "Backlogs", value: user.student.backlog_count },
                   ]}
                 />

@@ -38,6 +38,7 @@ class StudentContext(ORMModel):
     department_code: str | None = None
     current_semester: int
     division: str | None = None
+    group_code: str | None = None
     batch: str | None = None
     cpi: float | None = None
     backlog_count: int = 0

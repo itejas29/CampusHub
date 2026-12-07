@@ -29,6 +29,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.errors import NotFoundError, ValidationError
 from app.models.enums import AuditAction, MinorCourseResultStatus, MinorEnrollmentStatus
 from app.models.identity import Student, User
@@ -69,8 +70,8 @@ def plan(db: Session, enrollment: MinorEnrollment, current_semester: int) -> lis
             "title": course.course.title, "credits": float(course.course.credits),
             "syllabus": syllabus_out(course.course),
             "result": None if result is None else {
-                "marks": float(result.marks) if result.marks is not None else None,
-                "grade": result.grade, "status": result.status.value,
+                "marks": float(result.marks) if settings.ACADEMIC_GRADES_ENABLED and result.marks is not None else None,
+                "grade": result.grade if settings.ACADEMIC_GRADES_ENABLED else None, "status": result.status.value,
             },
         })
     out = []
@@ -117,8 +118,8 @@ def gradebook(db: Session, program: MinorProgram, minor_course_id: int) -> list[
             "enrollment_id": enrollment.id, "student_name": student.user.full_name,
             "roll_number": student.roll_number, "department": student.department.code if student.department else None,
             "semester": student.current_semester,
-            "marks": float(result.marks) if result and result.marks is not None else None,
-            "grade": result.grade if result else None,
+            "marks": float(result.marks) if settings.ACADEMIC_GRADES_ENABLED and result and result.marks is not None else None,
+            "grade": result.grade if settings.ACADEMIC_GRADES_ENABLED and result else None,
             "status": result.status.value if result else None,
         })
     return rows
@@ -135,6 +136,8 @@ def _recount(db: Session, enrollment: MinorEnrollment) -> None:
 
 def record_results(db: Session, program: MinorProgram, minor_course_id: int, rows: list[dict], *,
                    actor: User) -> int:
+    if not settings.ACADEMIC_GRADES_ENABLED and any(r.get("marks") is not None or r.get("grade") for r in rows):
+        raise ValidationError("Academic grades and marks are disabled. Record completion status only.")
     course = _course(program, minor_course_id)
     members = {e.id: e for e in enrolled(db, program)}
     changed = 0
@@ -148,7 +151,7 @@ def record_results(db: Session, program: MinorProgram, minor_course_id: int, row
             raise ValidationError("Marks are out of 100.")
         if grade is not None and len(grade) > 4:
             raise ValidationError("A grade is at most four characters.")
-        if status != MinorCourseResultStatus.IN_PROGRESS and marks is None and grade is None:
+        if settings.ACADEMIC_GRADES_ENABLED and status != MinorCourseResultStatus.IN_PROGRESS and marks is None and grade is None:
             raise ValidationError("Give marks or a grade before passing or failing a student.")
         result = _results(db, enrollment).get(course.id)
         if result is None:
