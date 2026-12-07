@@ -1,68 +1,76 @@
 # CampusHub — Production Readiness Checklist
 
-Status as of 19 Oct 2026, after this QA cycle. ✅ verified in this cycle · 🟡 partly / conditions ·
-❌ not done · ⛔ blocked (needs a decision, data or access the team does not have).
-Evidence references point into `reports/qa/`.
+Status as of **7 Dec 2026**, after the post-QA remediation (phases C–H, branch
+`qa/remediation`, PR #20 — **not yet merged or deployed**). The 19 Oct status
+is kept in the last column where it changed.
+
+✅ verified · 🟡 partly / conditions · ❌ not done · ⛔ blocked (needs a decision,
+data, access or approval the team does not have). "Where" says how it was
+verified: **local** (dev machine), **isolated PG** (a throwaway PostgreSQL 16),
+**CI** (GitHub Actions), **staging** (none exists), **deployed** (live).
+Evidence paths are under `reports/qa/`.
 
 ## Functional correctness
-| Item | Status | Evidence / note |
-|---|---|---|
-| Full backend suite passes (SQLite) | ✅ | 1,026 tests, 0 failed (2 PostgreSQL-only skipped) |
-| Full backend suite passes on **PostgreSQL** | ✅ | 1,026 tests, 0 failed — first time ever run on PostgreSQL |
-| Frontend type-check and production build | ✅ | `tsc -b`, `vite build` |
-| Browser end-to-end journeys | ✅ | Playwright 15/15 (sign in → allocate → review; CSSI windows; roles; tools) |
-| Every page loads for every role without errors | ✅ | 200 pages (desktop, 16 accounts) + 67 pages at 390 px (4 roles) |
-| Summer Internship coordinator ↔ student ↔ mentor journey | ✅ | 12-step side-by-side run (window → notify → validated registration → mentor → upload → one-click approval) |
-| Academic policy regressions (OE 40/75 & splits, Core combined minimum, CPI only for Minor, Minor 7.5/0/75, batch-scoped curriculum) | ✅ | Existing suites `test_sections`, `test_allocation`, `test_minor_ranking`, `test_curriculum_versioning`, `test_eligibility` — all pass on both databases |
-| Policies still marked *requires faculty confirmation* (mentor cap 10, stages, rubrics, score weights, Minor Project credits) | ⛔ | Needs the department; the portal flags them, does not invent them |
+| Item | Status | Where | Evidence / note | 19 Oct |
+|---|---|---|---|---|
+| Full backend suite (SQLite) | ✅ | local, CI | 1,148 passed, 0 failed, 12 PostgreSQL-only skipped — `phase_g/final_backend_sqlite.log` | ✅ 1,026 |
+| Full backend suite (PostgreSQL 16) | ✅ | isolated PG, CI | 1,160 passed, 0 failed — `phase_g/final_backend_pg.log` | ✅ 1,026 |
+| Frontend type-check and build | ✅ | local, CI | `tsc -b`, `vite build` | ✅ |
+| Browser end-to-end | ✅ | local (own seeded API); CI from Phase H | 26 / 26, 12 specs incl. student elective choices and minor application — `phase_g/e2e_full.log` | ✅ 15/15 |
+| Every list and dashboard survives an empty portal | ✅ | local | 63 GET routes × 5 accounts, none < 500 — `test_empty_states` | — |
+| Academic policy regressions (OE 40/75, Core combined, CPI only for Minor, Minor 7.5/0/75, batch-scoped curriculum) | ✅ | local, isolated PG | existing suites pass on both | ✅ |
+| Rules awaiting faculty confirmation | ⛔ | — | 6 curriculum components, 3 project programmes, 19 mentor caps — listed in `phase_g/README.md` §11 | ⛔ |
+| Minor preference count (screen 3, server 5) | ⛔ | — | QA-26 — the department's number | — |
 
 ## Data integrity
-| Item | Status | Evidence / note |
-|---|---|---|
-| Duplicate submissions cannot create duplicates | ✅ | RACE-3, RACE-4, RACE-5; unique constraints verified on PostgreSQL |
-| Capacity limits hold under simultaneous requests | ✅ | RACE-1, -2, -6 fixed with row locks; `test_pg_concurrency.py` |
-| Seat counters stay exact | ✅ | RACE-5, RACE-6 |
-| Migrations: clean install, full downgrade/upgrade, repeat | ✅ | `evidence/pg_migrate_*.txt` (18 migrations) |
-| Schema vs models | 🟡 | Only server-default differences (QA-21) |
-| Duplicate active mentor assignment when `academic_year_id` is NULL | ❌ | QA-15 — add a partial unique index |
-| Every mutation audited | ✅ | Static scan of 137 write routes; 6 documented exceptions |
+| Item | Status | Where | Evidence / note | 19 Oct |
+|---|---|---|---|---|
+| Capacity limits under simultaneous requests (minors, events, mentor cap, seat counters, preferences) | ✅ | isolated PG, CI | QA-01–05; each race test fails with its lock removed — `phase_d/README.md` | ✅ (scripts) |
+| Two settings changed at once both survive | ✅ | isolated PG | QA-25 found and fixed in Phase E | — |
+| One active mentor per student | ✅ | isolated PG | QA-15, migration 0019 + race test | ❌ |
+| Migrations: clean install, latest down/up, schema = models | ✅ | isolated PG, CI | `alembic check` clean (QA-21) | 🟡 |
+| Every mutation audited | ✅ | local | QA-14 permanent tests, one per route | ✅ (scan) |
+| Live data has no duplicate active mentors before 0019 deploys | ⛔ | — | owner runs `python -m app.seed.report_mentor_duplicates` on live (read-only) | — |
 
 ## Security
-| Item | Status | Evidence / note |
-|---|---|---|
-| Authorisation sweep (anonymous, student, cross-student, cross-department, cross-domain) | ✅ | SEC-1, -2, -7, -8 |
-| Token tampering, session revocation, throttling, password policy, one-time passwords | ✅ | SEC-3; `test_account_security.py` |
-| Login enumeration by timing | ✅ | QA-09 fixed (gap 215 → 5 ms) |
-| API security headers; NUL bytes; docs hidden in production | ✅ | QA-11, -12, -13 |
-| Frontend security headers / CSP | ❌ | QA-19 |
-| Upload malware scanning | ❌ | No scanner integrated |
-| Dependency audit (pip-audit / npm audit) | ❌ | Not run in this cycle |
-| Demo accounts off (`DEMO_MODE=false`), `SEED_ON_START=false`, real `SECRET_KEY` | ⛔ | Mechanisms exist and were tested locally; switching them needs a clean production database with real accounts |
+| Item | Status | Where | Evidence / note | 19 Oct |
+|---|---|---|---|---|
+| Authorisation, sessions, throttling, timing, NUL bytes, docs hidden | ✅ | local, isolated PG, CI | `security-regression` CI stage (17 files) | ✅ |
+| Notifications private to their recipient | ✅ | local | Phase E | — |
+| Stored files: who may open them, signed links, no plain links | ✅ | local | QA-24 fixed; guard on the frontend source | — |
+| Frontend security headers / CSP | 🟡 | — | QA-19 in `vercel.json` (CSP report-only); preview behind Vercel sign-in — **owner checks** the preview console | ❌ |
+| Dependency audit | ✅ | local, CI | Python: 3 runtime packages upgraded; 5 Starlette advisories need 1.x (documented, 3 not reachable); Node: 0 — `phase_g/README.md` §1 | ❌ |
+| Rate limits on uploads and exports; oversized bodies refused | ✅ | local | Phase G §6 | — |
+| Upload malware scanning | ❌ | — | not claimed; interim restriction documented (Phase G §7) | ❌ |
+| Production settings (`DEMO_MODE`, `SEED_ON_START`, real secret, CORS, public bucket) | 🟡 | local | `check_production_config` exists and is tested; **owner runs it** on Railway | ⛔ |
 
 ## Performance & capacity
-| Item | Status | Evidence / note |
-|---|---|---|
-| No N+1 on main lists at 10,000 students | ✅ | Query profile; `test_query_counts.py` |
-| Sustained moderate load (50 aggressive users, 5 min) | ✅ | p95 366 ms, 0.007% errors, memory stable |
-| Burst of a whole cohort signing in at once | 🟡 | Mitigated (QA-10) but one process saturates; spike still 28% failures for the burst |
-| Agreed service-level objective | ❌ | Proposed in the load report; needs owner approval |
-| Lists paginated | ❌ | QA-16 |
-| Measured on the real hosting | ⛔ | No staging copy of Railway exists |
+| Item | Status | Where | Evidence / note | 19 Oct |
+|---|---|---|---|---|
+| No N+1 on main lists | ✅ | local, isolated PG | query-count tests (QA-06/07/08/16/17, NPTEL queue) | ✅ |
+| Lists paginated | ✅ | local | QA-16 | ❌ |
+| No regression since 19 Oct | ✅ | local (isolated containers) | A/B against the 19 Oct build: 12.4 vs 14.2 req/s at 50 users — `phase_f/README.md` | — |
+| Timeouts and load shedding | 🟡 | local | QA-18 mechanisms; shedding limit is the owner's (spike: recovery 39 s off / 22 s at 40 / 6 s at 80) | ❌ |
+| Workers × pool sized to the database plan | 🟡 | local | pool now configurable; owner checks the plan's connection limit | ❌ |
+| Agreed service-level objective | ⛔ | — | proposed targets need owner approval | ❌ |
+| Capacity measured on real hosting | ⛔ | — | no staging; local numbers are not capacity | ⛔ |
 
 ## Operations
-| Item | Status | Evidence / note |
-|---|---|---|
-| Health check | ✅ | `/health` (used by Railway) |
-| Database backups configured and a restore tested | ⛔ | Not visible from the repository; owner must enable on Railway and rehearse a restore |
-| Monitoring and alerting (errors, latency, failed sign-ins, DB connections) | ❌ | None |
-| Request timeouts / load shedding | ❌ | QA-18 |
-| Multiple workers with connection pooling | ❌ | 4 workers need 131 connections; needs PgBouncer or smaller pools |
-| Email service (password reset, notifications) | ⛔ | Needs provider credentials |
-| CI runs PostgreSQL and migrations | ❌ | QA-20 — supported now via `CAMPUSHUB_TEST_DATABASE_URL`; add a CI job |
+| Item | Status | Where | Evidence / note | 19 Oct |
+|---|---|---|---|---|
+| Health check | ✅ | repo | Dockerfile `HEALTHCHECK`, Railway `/health` | ✅ |
+| Restore rehearsed | ✅ | isolated PG | 57 tables, 78,007 rows identical; app signs in on the copy — `phase_g/restore_rehearsal.log` | ⛔ |
+| Automated backups configured | ⛔ | — | owner enables on Railway; not claimed | ⛔ |
+| Monitoring and alerting | ⛔ | — | signals and thresholds ready (Phase G §3); not configured, not claimed | ❌ |
+| Incident owner | ⛔ | — | a named person | — |
+| Rollback procedure | 🟡 | — | written (Phase G §9); not rehearsed on Railway | — |
+| CI with PostgreSQL, migrations, E2E, audits and a release gate | ✅ | CI | Phase H; `release-gate` fails unless every stage succeeds | ❌ |
+| The gate is binding (branch protection) | ⛔ | — | repository admin requires `release-gate` on `master` | — |
+| Email service | ⛔ | — | provider credentials | ⛔ |
 
 ## Governance & privacy
-| Item | Status | Evidence / note |
-|---|---|---|
-| University approval to hold student data (DPDP Act 2023), hosting location, retention | ⛔ | Needs PDEU |
-| Clean production database with real records only | ⛔ | Needs real emails, roster, confirmed coordinators |
-| Named owner for support after the project team | ⛔ | Needs PDEU |
+| Item | Status | Where | Evidence / note | 19 Oct |
+|---|---|---|---|---|
+| PDEU approval: student data, hosting location, retention | ⛔ | — | draft plan in Phase G §10 — **not approved** | ⛔ |
+| Clean production database with real records only | ⛔ | — | procedure ready (Phase G §5) | ⛔ |
+| Named owner for support | ⛔ | — | PDEU | ⛔ |

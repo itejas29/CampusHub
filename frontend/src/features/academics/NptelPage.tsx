@@ -13,6 +13,7 @@ import { DetailList, FileUpload, PageHeader } from "@/components/ui/Misc";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { TBody, TD, TH, THead, TR, TableWrap } from "@/components/ui/Table";
 import { API_BASE, ApiError, api, tokenStore } from "@/lib/api";
+import { ProtectedFileLink } from "@/components/documents/ProtectedFileLink";
 import { formatDate } from "@/lib/format";
 import { roman } from "@/lib/utils";
 import type {
@@ -187,14 +188,12 @@ export function NptelPage() {
                     <TD><StatusBadge status={row.verification_status} /></TD>
                     <TD align="right">
                       {row.certificate_url ? (
-                        <a
-                          href={row.certificate_url}
-                          target="_blank"
-                          rel="noreferrer"
+                        <ProtectedFileLink
+                          url={row.certificate_url}
                           className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
                         >
                           Certificate <ExternalLink className="h-3 w-3" aria-hidden />
-                        </a>
+                        </ProtectedFileLink>
                       ) : (
                         <Button
                           variant="secondary" size="sm"

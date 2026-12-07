@@ -1,0 +1,367 @@
+{
+ "label": "ab-oct-50",
+ "virtual_users": 50,
+ "duration_s": 60,
+ "ramp_s": 10.0,
+ "think_time_mean_s": 1.0,
+ "elapsed_s": 82.9,
+ "requests": 1025,
+ "throughput_rps": 12.4,
+ "error_rate_pct": 0.59,
+ "latency_ms_all": {
+  "p50": 1831.8,
+  "p90": 4379.6,
+  "p95": 5059.9,
+  "p99": 12237.4,
+  "max": 30035.8
+ },
+ "latency_ms_excluding_login": {
+  "p50": 1823.9,
+  "p95": 5139.4,
+  "p99": 13257.9
+ },
+ "per_endpoint": {
+  "WRITE elective preferences": {
+   "n": 6,
+   "p50": 3945.1,
+   "p95": 6328.5,
+   "p99": 6328.5,
+   "mean": 3800.8
+  },
+  "WRITE event registration": {
+   "n": 21,
+   "p50": 1969.3,
+   "p95": 3765.7,
+   "p99": 4116.8,
+   "mean": 2008.9
+  },
+  "all internship students (coordinator)": {
+   "n": 3,
+   "p50": 21181.9,
+   "p95": 30035.8,
+   "p99": 30035.8,
+   "mean": 19289.4
+  },
+  "announcements": {
+   "n": 64,
+   "p50": 1353.5,
+   "p95": 2630.6,
+   "p99": 3101.3,
+   "mean": 1421.3
+  },
+  "elective rounds (coordinator)": {
+   "n": 3,
+   "p50": 1637.8,
+   "p95": 2228.9,
+   "p99": 2228.9,
+   "mean": 1296.9
+  },
+  "events": {
+   "n": 52,
+   "p50": 1638.9,
+   "p95": 3013.8,
+   "p99": 3473.6,
+   "mean": 1605.9
+  },
+  "faculty dashboard": {
+   "n": 20,
+   "p50": 3241.1,
+   "p95": 6433.2,
+   "p99": 6433.2,
+   "mean": 3426.3
+  },
+  "faculty score": {
+   "n": 17,
+   "p50": 12237.4,
+   "p95": 14558.9,
+   "p99": 14558.9,
+   "mean": 10785.5
+  },
+  "internships": {
+   "n": 51,
+   "p50": 1496.0,
+   "p95": 3864.8,
+   "p99": 4908.8,
+   "mean": 1798.0
+  },
+  "login": {
+   "n": 50,
+   "p50": 2337.1,
+   "p95": 4877.7,
+   "p99": 5007.7,
+   "mean": 2498.9
+  },
+  "mentor meetings": {
+   "n": 42,
+   "p50": 1276.1,
+   "p95": 2391.3,
+   "p99": 3495.8,
+   "mean": 1351.3
+  },
+  "my electives": {
+   "n": 48,
+   "p50": 1210.9,
+   "p95": 2774.8,
+   "p99": 3981.3,
+   "mean": 1470.9
+  },
+  "my internship": {
+   "n": 39,
+   "p50": 1355.3,
+   "p95": 3230.8,
+   "p99": 3569.8,
+   "mean": 1412.1
+  },
+  "my internship students": {
+   "n": 17,
+   "p50": 5637.3,
+   "p95": 7429.1,
+   "p99": 7429.1,
+   "mean": 5610.3
+  },
+  "notifications": {
+   "n": 296,
+   "p50": 992.7,
+   "p95": 2381.2,
+   "p99": 2878.0,
+   "mean": 1149.8
+  },
+  "student dashboard": {
+   "n": 296,
+   "p50": 3249.3,
+   "p95": 5213.9,
+   "p99": 6699.5,
+   "mean": 3275.4
+  }
+ },
+ "errors": {
+  "student dashboard": {
+   "RemoteProtocolError": 1
+  },
+  "WRITE event registration": {
+   "409": 1
+  },
+  "all internship students (coordinator)": {
+   "ReadTimeout": 1
+  },
+  "elective rounds (coordinator)": {
+   "403": 3
+  }
+ },
+ "business_operations": {
+  "event registrations": 20,
+  "preference lists saved": 6
+ },
+ "resources": {
+  "server_cpu_pct_max": 0,
+  "server_rss_mb_max": 0,
+  "pg_connections_max": 41,
+  "pg_active_max": 4,
+  "pg_lock_waits_max": 0,
+  "samples": [
+   {
+    "t": 1796580983.7,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 11,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580986.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 17,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580988.6,
+    "pg_active": 2,
+    "pg_idle_in_tx": 5,
+    "pg_connections": 23,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580991.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 12,
+    "pg_connections": 32,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580993.4,
+    "pg_active": 3,
+    "pg_idle_in_tx": 26,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580995.8,
+    "pg_active": 4,
+    "pg_idle_in_tx": 25,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580998.4,
+    "pg_active": 1,
+    "pg_idle_in_tx": 27,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581000.8,
+    "pg_active": 2,
+    "pg_idle_in_tx": 20,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581003.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 29,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581005.7,
+    "pg_active": 2,
+    "pg_idle_in_tx": 24,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581008.2,
+    "pg_active": 3,
+    "pg_idle_in_tx": 27,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581010.7,
+    "pg_active": 2,
+    "pg_idle_in_tx": 28,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581013.1,
+    "pg_active": 3,
+    "pg_idle_in_tx": 18,
+    "pg_connections": 40,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581015.5,
+    "pg_active": 3,
+    "pg_idle_in_tx": 28,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581018.0,
+    "pg_active": 2,
+    "pg_idle_in_tx": 27,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581020.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 27,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581023.0,
+    "pg_active": 2,
+    "pg_idle_in_tx": 22,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581025.4,
+    "pg_active": 3,
+    "pg_idle_in_tx": 24,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581027.8,
+    "pg_active": 3,
+    "pg_idle_in_tx": 23,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581030.3,
+    "pg_active": 2,
+    "pg_idle_in_tx": 17,
+    "pg_connections": 40,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581032.7,
+    "pg_active": 2,
+    "pg_idle_in_tx": 26,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581035.0,
+    "pg_active": 2,
+    "pg_idle_in_tx": 26,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581037.4,
+    "pg_active": 4,
+    "pg_idle_in_tx": 23,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581039.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 20,
+    "pg_connections": 39,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581042.1,
+    "pg_active": 2,
+    "pg_idle_in_tx": 21,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581044.6,
+    "pg_active": 2,
+    "pg_idle_in_tx": 25,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581047.1,
+    "pg_active": 3,
+    "pg_idle_in_tx": 23,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581049.6,
+    "pg_active": 2,
+    "pg_idle_in_tx": 29,
+    "pg_connections": 41,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796581052.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 21,
+    "pg_connections": 38,
+    "pg_lock_waits": 0
+   }
+  ]
+ }
+}

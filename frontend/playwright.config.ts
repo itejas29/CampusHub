@@ -40,7 +40,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `./node_modules/.bin/vite --port ${WEB_PORT} --strictPort`,
+      // Through node, not ./node_modules/.bin: Windows' shell cannot run that path.
+      command: `node node_modules/vite/bin/vite.js --port ${WEB_PORT} --strictPort`,
       url: `http://localhost:${WEB_PORT}`,
       env: { VITE_PROXY_TARGET: `http://localhost:${API_PORT}` },
       timeout: 120_000,

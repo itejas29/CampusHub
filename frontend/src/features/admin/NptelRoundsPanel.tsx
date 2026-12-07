@@ -11,6 +11,7 @@ import { FileUpload } from "@/components/ui/Misc";
 import { Tabs } from "@/components/ui/Tabs";
 import { EmptyState, LoadingState } from "@/components/ui/States";
 import { TBody, TD, TH, THead, TR, TableWrap } from "@/components/ui/Table";
+import { ProtectedFileLink } from "@/components/documents/ProtectedFileLink";
 import { ApiError, api, downloadProtectedFile } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { pluralise, roman } from "@/lib/utils";
@@ -559,9 +560,9 @@ function StudentsTab({ round }: { round: MoocRound }) {
                 <TD>{r.status ? <StatusBadge status={r.status === "FAILED" ? "Not passed" : r.status} /> : "—"}</TD>
                 <TD className="text-xs">
                   {r.certificate_url ? (
-                    <a href={r.certificate_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">
+                    <ProtectedFileLink url={r.certificate_url} className="text-brand hover:underline">
                       View · {r.verification_status?.toLowerCase()}
-                    </a>
+                    </ProtectedFileLink>
                   ) : "—"}
                 </TD>
               </TR>

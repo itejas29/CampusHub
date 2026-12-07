@@ -1,0 +1,347 @@
+{
+ "label": "docker-5",
+ "virtual_users": 5,
+ "duration_s": 60,
+ "ramp_s": 10.0,
+ "think_time_mean_s": 1.0,
+ "elapsed_s": 73.6,
+ "requests": 278,
+ "throughput_rps": 3.8,
+ "error_rate_pct": 0.0,
+ "latency_ms_all": {
+  "p50": 77.5,
+  "p90": 237.5,
+  "p95": 462.3,
+  "p99": 736.2,
+  "max": 1307.5
+ },
+ "latency_ms_excluding_login": {
+  "p50": 74.4,
+  "p95": 339.3,
+  "p99": 536.9
+ },
+ "per_endpoint": {
+  "WRITE elective preferences": {
+   "n": 5,
+   "p50": 226.7,
+   "p95": 425.7,
+   "p99": 425.7,
+   "mean": 253.2
+  },
+  "WRITE event registration": {
+   "n": 7,
+   "p50": 60.2,
+   "p95": 91.0,
+   "p99": 91.0,
+   "mean": 67.3
+  },
+  "announcements": {
+   "n": 7,
+   "p50": 36.3,
+   "p95": 81.9,
+   "p99": 81.9,
+   "mean": 48.7
+  },
+  "events": {
+   "n": 12,
+   "p50": 49.3,
+   "p95": 115.1,
+   "p99": 115.1,
+   "mean": 53.3
+  },
+  "faculty dashboard": {
+   "n": 17,
+   "p50": 98.6,
+   "p95": 598.4,
+   "p99": 598.4,
+   "mean": 168.9
+  },
+  "faculty score": {
+   "n": 17,
+   "p50": 106.0,
+   "p95": 346.9,
+   "p99": 346.9,
+   "mean": 128.8
+  },
+  "internships": {
+   "n": 10,
+   "p50": 59.7,
+   "p95": 110.7,
+   "p99": 110.7,
+   "mean": 52.4
+  },
+  "login": {
+   "n": 5,
+   "p50": 614.4,
+   "p95": 1307.5,
+   "p99": 1307.5,
+   "mean": 742.2
+  },
+  "mentor meetings": {
+   "n": 14,
+   "p50": 38.1,
+   "p95": 131.5,
+   "p99": 131.5,
+   "mean": 46.5
+  },
+  "my electives": {
+   "n": 11,
+   "p50": 43.3,
+   "p95": 80.5,
+   "p99": 80.5,
+   "mean": 46.1
+  },
+  "my internship": {
+   "n": 16,
+   "p50": 41.0,
+   "p95": 125.4,
+   "p99": 125.4,
+   "mean": 47.7
+  },
+  "my internship students": {
+   "n": 17,
+   "p50": 202.3,
+   "p95": 736.2,
+   "p99": 736.2,
+   "mean": 284.4
+  },
+  "notifications": {
+   "n": 70,
+   "p50": 29.3,
+   "p95": 117.1,
+   "p99": 536.9,
+   "mean": 53.3
+  },
+  "student dashboard": {
+   "n": 70,
+   "p50": 126.2,
+   "p95": 330.9,
+   "p99": 493.1,
+   "mean": 143.0
+  }
+ },
+ "errors": {},
+ "business_operations": {
+  "preference lists saved": 5,
+  "event registrations": 7
+ },
+ "resources": {
+  "server_cpu_pct_max": 0,
+  "server_rss_mb_max": 0,
+  "pg_connections_max": 5,
+  "pg_active_max": 2,
+  "pg_lock_waits_max": 0,
+  "samples": [
+   {
+    "t": 1796580429.4,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 1,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580431.8,
+    "pg_active": 2,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 2,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580434.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 2,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580436.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 3,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580438.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 3,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580441.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 3,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580443.7,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 3,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580446.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 3,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580448.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 4,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580451.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580453.4,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580455.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580458.2,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580460.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580462.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580465.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580467.7,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580470.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580472.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580474.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580477.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580479.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580482.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580484.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580486.7,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580489.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580491.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580494.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580496.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796580499.0,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   }
+  ]
+ }
+}

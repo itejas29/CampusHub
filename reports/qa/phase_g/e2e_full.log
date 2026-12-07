@@ -1,0 +1,35 @@
+[2m[WebServer] [22mINFO:     Started server process [63208]
+[2m[WebServer] [22mINFO:     Waiting for application startup.
+[2m[WebServer] [22mINFO:     Application startup complete.
+[2m[WebServer] [22mINFO:     Uvicorn running on http://127.0.0.1:8100 (Press CTRL+C to quit)
+
+Running 26 tests using 1 worker
+
+  ok  1 e2e\1-sign-in.spec.ts:3:1 › a wrong password is refused with a message, and the user stays on sign-in (19.3s)
+  ok  2 e2e\1-sign-in.spec.ts:18:1 › an empty form explains what is missing instead of doing nothing (1.9s)
+  ok  3 e2e\1-sign-in.spec.ts:28:1 › a coordinator signs in and sees their own module's live figures (3.4s)
+  ok  4 e2e\1-sign-in.spec.ts:42:1 › there is no fake single-sign-on button on the sign-in page (1.8s)
+  ok  5 e2e\10-dashboard-audit.spec.ts:87:5 › the student dashboard's text is readable in the light theme (4.2s)
+  ok  6 e2e\10-dashboard-audit.spec.ts:87:5 › the mentor dashboard's text is readable in the light theme (20.9s)
+  ok  7 e2e\10-dashboard-audit.spec.ts:87:5 › the student dashboard's text is readable in the dark theme (20.5s)
+  ok  8 e2e\10-dashboard-audit.spec.ts:87:5 › the mentor dashboard's text is readable in the dark theme (20.7s)
+  ok  9 e2e\10-dashboard-audit.spec.ts:102:1 › one very long unbroken name does not widen a phone-sized dashboard (18.9s)
+  ok 10 e2e\11-elective-choices.spec.ts:22:1 › a student re-ranks their Open Elective choices and the server holds that order (17.6s)
+  ok 11 e2e\11-elective-choices.spec.ts:58:1 › the server refuses a list shorter than the round's minimum (4.5s)
+  ok 12 e2e\12-minor-application.spec.ts:15:1 › a student withdraws and re-applies, and the server holds the new order (6.6s)
+  ok 13 e2e\12-minor-application.spec.ts:52:1 › the server refuses a minor from the student's own department (3.7s)
+  ok 14 e2e\2-allocate-mentors.spec.ts:3:1 › a CSSI coordinator re-allocates every student without overloading a mentor (38.0s)
+  ok 15 e2e\2-allocate-mentors.spec.ts:86:1 › a coordinator cannot open another module's allocation (4.1s)
+  ok 16 e2e\2-allocate-mentors.spec.ts:100:1 › an unconfirmed cap is flagged, and confirming it is what the allocator then uses (11.6s)
+  ok 17 e2e\3-review-submission.spec.ts:8:1 › a mentor opens the longest-waiting submission from the dashboard and approves it (6.4s)
+  ok 18 e2e\3-review-submission.spec.ts:47:1 › closing the record drawer clears it from the URL, so Back works (5.8s)
+  ok 19 e2e\4-cssi-windows.spec.ts:18:1 › the coordinator opens presentations, and a student is told their mentor (13.7s)
+  ok 20 e2e\5-role-board.spec.ts:5:1 › a role is given and taken away from its card (8.0s)
+  ok 21 e2e\6-project-tracks.spec.ts:5:1 › a final-year student registers for the in-house Major Project track (5.5s)
+  ok 22 e2e\7-coordinator-tools.spec.ts:5:1 › a coordinator edits the rubric and confirms it (5.8s)
+  ok 23 e2e\7-coordinator-tools.spec.ts:41:1 › a student forms a team and ranks guides (5.8s)
+  ok 24 e2e\8-switch-account.spec.ts:6:1 › the next person to sign in does not land on the last person's page (6.6s)
+  ok 25 e2e\9-mobile-chatbot.spec.ts:31:3 › the chatbot covers nothing a student taps at phone width (5.4s)
+  ok 26 e2e\9-mobile-chatbot.spec.ts:31:3 › the chatbot covers nothing a coordinator taps at phone width (5.9s)
+
+  26 passed (5.3m)

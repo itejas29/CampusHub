@@ -27,7 +27,9 @@ test("a student forms a team and ranks guides", async ({ page }) => {
   await open.getByRole("button", { name: "Fill in my details" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Register" }).click();
   await expect(page.getByText("You are enrolled.")).toBeVisible();
-  await page.getByRole("link", { name: /Open workflow/ }).last().click();
+  // The Minor Project's own link, not whichever is last: until the list
+  // redraws, the last one is the Summer Internship's.
+  await open.getByRole("link", { name: /Open workflow/ }).click();
 
   await page.getByLabel("Team name").fill("Crop Vision");
   await page.getByRole("button", { name: "Form a team" }).click();

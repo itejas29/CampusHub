@@ -25,6 +25,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, ValidationError
+from app.db.locking import locked
 from app.models.enums import AuditAction, DocumentType, EvaluatorRole, StageStatus
 from app.models.identity import User
 from app.models.internships import (
@@ -198,6 +199,9 @@ def replace_criteria(db: Session, program: InternshipProgram, items: list[dict],
 
 # ── confirming what the department had to confirm ─────────────────────────
 def confirm(db: Session, program: InternshipProgram, item: str, *, actor: User) -> list[str]:
+    # The current `config`, held until this commits: it is shared with the
+    # mentor cap and the mentor allocation (QA-25).
+    locked(db, InternshipProgram, program.id)
     pending = list((program.config or {}).get("requires_faculty_confirmation") or [])
     if item not in pending:
         raise ValidationError(f"“{item}” is not awaiting confirmation for {program.name}.")

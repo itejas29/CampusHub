@@ -36,6 +36,9 @@ const AnnouncementsPage = lazy(() => import("@/features/engagement/Announcements
 const FacultyDirectoryPage = lazy(() => import("@/features/engagement/FacultyDirectoryPage").then((m) => ({ default: m.FacultyDirectoryPage })));
 const MenteesPage = lazy(() => import("@/features/engagement/MenteesPage").then((m) => ({ default: m.MenteesPage })));
 const MentorshipPage = lazy(() => import("@/features/engagement/MentorshipPage").then((m) => ({ default: m.MentorshipPage })));
+const MyAchievementsPage = lazy(() => import("@/features/achievements/AchievementsPages").then((m) => ({ default: m.MyAchievementsPage })));
+const MenteeAchievementsPage = lazy(() => import("@/features/achievements/AchievementsPages").then((m) => ({ default: m.MenteeAchievementsPage })));
+const DepartmentAchievementsPage = lazy(() => import("@/features/achievements/AchievementsPages").then((m) => ({ default: m.DepartmentAchievementsPage })));
 const AuditLogPage = lazy(() => import("@/features/admin/AuditLogPage").then((m) => ({ default: m.AuditLogPage })));
 const CurriculumAdminPage = lazy(() => import("@/features/admin/CurriculumAdminPage").then((m) => ({ default: m.CurriculumAdminPage })));
 const StudentProfilePage = lazy(() => import("@/features/people/StudentProfilePage").then((m) => ({ default: m.StudentProfilePage })));
@@ -269,6 +272,18 @@ export default function App() {
 
                 {/* ── Support ───────────────────────────────────────── */}
                 <Route path="mentorship" element={<MentorshipPage />} />
+                <Route
+                  path="achievements"
+                  element={<RequireAccess roles={["STUDENT"]}><MyAchievementsPage /></RequireAccess>}
+                />
+                <Route
+                  path="mentorship/achievements"
+                  element={<RequireAccess roles={["FACULTY"]}><MenteeAchievementsPage /></RequireAccess>}
+                />
+                <Route
+                  path="department/achievements"
+                  element={<RequireAccess roles={["HOD", "SUPER_ADMIN"]}><DepartmentAchievementsPage /></RequireAccess>}
+                />
                 <Route
                   path="mentorship/mentees"
                   element={

@@ -1,0 +1,234 @@
+{
+ "label": "smoke-5",
+ "virtual_users": 5,
+ "duration_s": 30,
+ "ramp_s": 5.0,
+ "think_time_mean_s": 1.0,
+ "elapsed_s": 38.8,
+ "requests": 159,
+ "throughput_rps": 4.1,
+ "error_rate_pct": 0.0,
+ "latency_ms_all": {
+  "p50": 89.1,
+  "p90": 381.5,
+  "p95": 643.8,
+  "p99": 838.8,
+  "max": 1192.5
+ },
+ "latency_ms_excluding_login": {
+  "p50": 86.6,
+  "p95": 401.3,
+  "p99": 663.5
+ },
+ "per_endpoint": {
+  "WRITE event registration": {
+   "n": 1,
+   "p50": 59.6,
+   "p95": 59.6,
+   "p99": 59.6,
+   "mean": 59.6
+  },
+  "announcements": {
+   "n": 4,
+   "p50": 42.0,
+   "p95": 58.8,
+   "p99": 58.8,
+   "mean": 42.4
+  },
+  "events": {
+   "n": 4,
+   "p50": 76.2,
+   "p95": 96.2,
+   "p99": 96.2,
+   "mean": 69.3
+  },
+  "faculty dashboard": {
+   "n": 9,
+   "p50": 233.2,
+   "p95": 381.5,
+   "p99": 381.5,
+   "mean": 258.1
+  },
+  "faculty score": {
+   "n": 9,
+   "p50": 146.1,
+   "p95": 363.0,
+   "p99": 363.0,
+   "mean": 179.8
+  },
+  "internships": {
+   "n": 6,
+   "p50": 76.9,
+   "p95": 113.5,
+   "p99": 113.5,
+   "mean": 64.9
+  },
+  "login": {
+   "n": 5,
+   "p50": 765.6,
+   "p95": 1192.5,
+   "p99": 1192.5,
+   "mean": 830.3
+  },
+  "mentor meetings": {
+   "n": 7,
+   "p50": 43.8,
+   "p95": 88.4,
+   "p99": 88.4,
+   "mean": 45.4
+  },
+  "my electives": {
+   "n": 14,
+   "p50": 57.4,
+   "p95": 86.6,
+   "p99": 86.6,
+   "mean": 54.6
+  },
+  "my internship": {
+   "n": 7,
+   "p50": 34.7,
+   "p95": 58.8,
+   "p99": 58.8,
+   "mean": 39.2
+  },
+  "my internship students": {
+   "n": 9,
+   "p50": 386.3,
+   "p95": 696.4,
+   "p99": 696.4,
+   "mean": 445.8
+  },
+  "notifications": {
+   "n": 42,
+   "p50": 30.2,
+   "p95": 92.2,
+   "p99": 440.3,
+   "mean": 51.7
+  },
+  "student dashboard": {
+   "n": 42,
+   "p50": 177.4,
+   "p95": 401.3,
+   "p99": 643.8,
+   "mean": 198.4
+  }
+ },
+ "errors": {},
+ "business_operations": {
+  "event registrations": 1
+ },
+ "resources": {
+  "server_cpu_pct_max": 0,
+  "server_rss_mb_max": 0,
+  "pg_connections_max": 5,
+  "pg_active_max": 1,
+  "pg_lock_waits_max": 0,
+  "samples": [
+   {
+    "t": 1796579699.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 1,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579702.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 4,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579704.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 4,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579706.9,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 4,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579709.3,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 4,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579711.6,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 4,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579714.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579716.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579718.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579721.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579723.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579725.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579728.1,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579730.5,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   },
+   {
+    "t": 1796579732.8,
+    "pg_active": 1,
+    "pg_idle_in_tx": 0,
+    "pg_connections": 5,
+    "pg_lock_waits": 0
+   }
+  ]
+ }
+}

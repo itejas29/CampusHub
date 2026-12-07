@@ -631,6 +631,7 @@ class NotificationType(StrEnum):
     MEETING_UPDATE = "MEETING_UPDATE"
     MINOR_APPLICATION = "MINOR_APPLICATION"
     INTERNSHIP_WINDOW = "INTERNSHIP_WINDOW"
+    ACHIEVEMENT = "ACHIEVEMENT"
     SYSTEM = "SYSTEM"
 
 
@@ -659,3 +660,19 @@ class AuditAction(StrEnum):
     STATUS_CHANGE = "STATUS_CHANGE"
     PUBLISH = "PUBLISH"
     UPLOAD = "UPLOAD"
+
+
+class AchievementCategory(StrEnum):
+    COMPETITION = "COMPETITION"
+    HACKATHON = "HACKATHON"
+    PUBLICATION = "PUBLICATION"
+    SPORTS = "SPORTS"
+    CERTIFICATION = "CERTIFICATION"
+    OTHER = "OTHER"
+
+
+class AchievementStatus(StrEnum):
+    """A student's achievement waits for their mentor to verify it."""
+    PENDING = "PENDING"
+    VERIFIED = "VERIFIED"
+    REJECTED = "REJECTED"

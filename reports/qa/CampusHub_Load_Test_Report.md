@@ -140,3 +140,36 @@ DATABASE_URL=… CAMPUSHUB_SEED_SKIP_PRIVATE=1 ../.venv/bin/python -m app.seed.r
 DATABASE_URL=…/campushub_qa_10k ../.venv/bin/uvicorn app.main:app --port 8201
 cd ../reports/qa/tools && ../../../.venv/bin/python loadtest.py --users 50 --duration 300 --think 1 --label sustained
 ```
+
+---
+
+## December 2026 re-run (Phase F, 6–7 Dec 2026) — local, isolated; not capacity
+
+Full details, raw results and tools: `reports/qa/phase_f/`. **Environment:**
+Intel Core Ultra 5 125H, 18 threads, 15.4 GB, Windows 11; Docker Desktop VM
+(18 CPUs / 8 GB); the API in the project's backend image (Python 3.12, one
+uvicorn process, as production runs it), on a private Docker network with an
+isolated PostgreSQL 16 holding the same 10,000-student synthetic dataset as
+October; the load generator on the same machine. Never production.
+
+| Measurement | Result |
+|---|---|
+| **Regression check** — the 19 Oct build vs this branch, identical containers, same data, 50 users | 12.4 vs **14.2** req/s, p95 5.1 vs 5.4 s, errors 0.59% vs 0.89% — **no regression** |
+| Ramp, this branch, 1 process | saturates between 10 and 25 users (~15 req/s); 100 users: 12 req/s, p95 11.3 s, 2.1% errors |
+| Spike (20 steady + 200 arriving in 5 s), recovery after it ends | shedding off **39 s** · `MAX_IN_FLIGHT_REQUESTS=40` **22 s** · 80 **6 s** (October: 88 s) |
+| Spike, steady users' errors | off 0.8% · 40: 11.3% · 80: 6.4% — shedding refuses everyone, not only newcomers |
+| 4 workers (100 users) | 18.9 req/s with pool 10+20 (up to 120 connections) vs 15.9 with 5+5 (40) |
+
+**Why the absolute numbers are lower than October's:** this machine spent ~0.4
+core-seconds per request where October's spent ~0.055 — for the same code (the
+A/B shows it). Docker Desktop on Windows and a shared load generator inflate
+every request; these figures are not a capacity claim.
+
+**Changes since October that affect capacity:** paging (QA-16), the faculty
+score (QA-17, ~190 → ~25 ms), statement timeout and optional shedding (QA-18),
+a configurable per-worker pool (`DB_POOL_SIZE`, `DB_MAX_OVERFLOW`).
+
+**Staging benchmark: BLOCKED** — no staging deployment exists. The proposed
+targets (page p95 < 1 s, sign-in p95 < 2 s, errors < 0.5%, 250 students over
+two minutes) remain proposals until the owner approves them and a staging run
+can measure them.

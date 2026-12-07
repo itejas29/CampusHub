@@ -24,6 +24,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, NotFoundError, ValidationError
+from app.db.locking import locked
 from app.models.enums import AuditAction
 from app.models.identity import Faculty, User
 from app.models.internships import InternshipEnrollment, InternshipProgram
@@ -35,6 +36,16 @@ KEY = "mentor_allocation"
 
 def _state(program: InternshipProgram) -> dict:
     return dict((program.config or {}).get(KEY) or {})
+
+
+def _current(db: Session, program: InternshipProgram) -> None:
+    """Lock the programme and re-read its `config` before changing it.
+
+    The mentor cap, each confirmation and this allocation share one JSON
+    column. Two changes saved together each wrote back the copy they had read,
+    so one was lost (QA-25). Every writer takes this lock first.
+    """
+    locked(db, InternshipProgram, program.id)
 
 
 def _save(program: InternshipProgram, state: dict | None) -> None:
@@ -109,6 +120,7 @@ def _require_locked(program: InternshipProgram) -> None:
 
 # ── lock / unlock ─────────────────────────────────────────────────────────
 def lock(db: Session, program: InternshipProgram, *, actor: User) -> None:
+    _current(db, program)
     assert_not_locked(program)
     loads = _loads(db, program)
     total = db.scalar(select(func.count(InternshipEnrollment.id))
@@ -128,6 +140,7 @@ def lock(db: Session, program: InternshipProgram, *, actor: User) -> None:
 
 
 def unlock(db: Session, program: InternshipProgram, *, actor: User) -> None:
+    _current(db, program)
     _require_locked(program)
     ids = allocated_ids(program)
     _save(program, None)
@@ -137,6 +150,7 @@ def unlock(db: Session, program: InternshipProgram, *, actor: User) -> None:
 
 # ── changes while locked ──────────────────────────────────────────────────
 def add_mentor(db: Session, program: InternshipProgram, faculty_id: int, *, actor: User) -> None:
+    _current(db, program)
     _require_locked(program)
     faculty = _faculty(db, faculty_id)
     engine.assert_eligible_mentor(db, program, faculty)
@@ -151,6 +165,7 @@ def add_mentor(db: Session, program: InternshipProgram, faculty_id: int, *, acto
 def remove_mentor(db: Session, program: InternshipProgram, faculty_id: int, *,
                   move_to: int | None, actor: User) -> int:
     """Take a mentor out; their students go to `move_to`, or wait for a mentor."""
+    _current(db, program)
     _require_locked(program)
     ids = allocated_ids(program)
     if faculty_id not in ids:
@@ -182,6 +197,7 @@ def remove_mentor(db: Session, program: InternshipProgram, faculty_id: int, *,
 def replace_mentor(db: Session, program: InternshipProgram, faculty_id: int,
                    new_faculty_id: int, *, actor: User) -> int:
     """Hand a mentor's whole block to someone not yet in the allocation."""
+    _current(db, program)
     _require_locked(program)
     ids = allocated_ids(program)
     if faculty_id not in ids:

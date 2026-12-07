@@ -11,7 +11,7 @@ from app.models.community import (
     Club, ClubMember, Event, EventInterest, EventRegistration,
 )
 from app.models.engagement import (
-    Announcement, MentorAssignment, MentorMeeting, Notification,
+    Achievement, Announcement, MentorAssignment, MentorMeeting, Notification,
 )
 from app.models.identity import (
     AcademicYear, Department, Faculty, FacultyRoleAssignment, Semester, Student,
@@ -51,7 +51,7 @@ __all__ = [
     # community
     "Club", "ClubMember", "Event", "EventRegistration", "EventInterest",
     # engagement
-    "MentorAssignment", "MentorMeeting", "Announcement", "Notification",
+    "MentorAssignment", "MentorMeeting", "Announcement", "Notification", "Achievement",
     # system
     "StoredFile", "AuditLog", "LoginThrottle",
 ]

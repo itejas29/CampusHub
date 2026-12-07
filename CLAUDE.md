@@ -195,6 +195,11 @@ and each is enforced in one place.
   someone a coordinator, a mentor, a group lead or a student's mentor asks
   `scope.assert_can_hold_scoped_role` / `scope.assert_can_mentor` first. A new
   route that assigns a mentor must ask too.
+- **One active faculty mentor per student, in any academic year**
+  (`services/mentoring.assign`, confirmed by the project owner 24 Oct 2026,
+  QA-15). Assigning a new mentor retires the old assignment, which stays as
+  inactive history; a partial unique index (migration 0019) refuses a second
+  active row. Never create a `MentorAssignment` outside that service.
 - **The HoD reads their department, and runs only the modules nobody
   coordinates** (`scope.oversees`, `scope.acting_seats`). Decided by the project
   owner on 27 Oct 2026: removing the last coordinator used to stop the module.
@@ -442,6 +447,17 @@ to the Summer Internship coordinator.
   only. Removes the round's seats, recounts courses, drops the sections left
   empty, and returns the round to Locked. Nobody is notified — students hear
   only on Publish.
+
+## Student achievements (`services/achievements.py`, migration 0020)
+
+Requested by the department (Dec 2026). A student adds an achievement
+(competition, hackathon, paper, sport, certification, other) with an optional
+certificate; **their academic mentor** — the active `MentorAssignment`, one per
+student — verifies it or rejects it with a reason; the student is notified.
+The student may change or remove it only while PENDING. The **HoD reads their
+department's** (read-only) and the registrar any. Nobody else sees them, and the
+certificate follows the same rule in `documents.assert_can_read_file` — not the
+"any academic staff" fallback for ordinary files.
 
 ## Faculty performance score
 

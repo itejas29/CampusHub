@@ -13,6 +13,7 @@ import { StatTile } from "@/components/ui/StatTile";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { TableWrap, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { Tabs, type TabItem } from "@/components/ui/Tabs";
+import { ProtectedFileLink } from "@/components/documents/ProtectedFileLink";
 import { api } from "@/lib/api";
 import type { StudentProfile } from "@/types";
 
@@ -273,8 +274,8 @@ export function StudentProfilePage() {
                       <TD className="text-xs text-ink-muted">{d.group ?? "—"}</TD>
                       <TD>
                         {d.file_url ? (
-                          <a href={d.file_url} target="_blank" rel="noreferrer"
-                             className="text-brand hover:underline">{d.label}</a>
+                          <ProtectedFileLink url={d.file_url}
+                             className="text-brand hover:underline">{d.label}</ProtectedFileLink>
                         ) : d.label}
                         {d.is_mandatory && d.status === "NOT_SUBMITTED" && (
                           <span className="ml-1.5 text-2xs text-warning">required</span>
