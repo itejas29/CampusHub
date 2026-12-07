@@ -53,12 +53,13 @@ To run the frontend locally against exactly the same API and data as the live si
 ```bash
 cd frontend
 npm ci
-npm run dev:live
+npm run dev
 ```
 
 This opens localhost:5173. Changes made there affect live records. No AWS database
-password is copied to the frontend. `npm run dev` still targets the separate local
-backend for isolated development and tests.
+password is copied to the frontend. `npm run dev:live` is an explicit alias for the same shared-data mode.
+Use `npm run dev:local` for the separate local backend; the Docker development
+stack and browser tests explicitly select this isolated mode.
 
 To apply the same faculty source to an existing local database, without resetting
 students, run `make faculty-refresh`. It retires sample faculty accounts while
