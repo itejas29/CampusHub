@@ -1,0 +1,42 @@
+name: Reseed live database (one-off)
+
+# Replaces the live portal's data with the default seed: real ICT faculty
+# logins, roll-numbered students. Every table is backed up to the documents
+# bucket (ops-backups/) first. Manual only, from master, with a typed phrase.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type exactly: RESEED campushub-live'
+        required: true
+
+permissions:
+  contents: read
+
+# Shares the deploy queue, so it never overlaps a release or migration.
+concurrency:
+  group: campushub-production
+  cancel-in-progress: false
+
+jobs:
+  reseed:
+    name: Reseed live database
+    if: github.ref == 'refs/heads/master' && inputs.confirm == 'RESEED campushub-live'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Authenticate to AWS with short-lived GitHub identity
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+          allowed-account-ids: '467894634190'
+          role-session-name: CampusHub-reseed-${{ github.run_id }}
+      - name: Back up and reseed the live database
+        run: bash infra/aws/reseed-live.sh

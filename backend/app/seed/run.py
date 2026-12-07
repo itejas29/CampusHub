@@ -460,10 +460,16 @@ def seed(db: Session) -> None:
     # here, so the portal cannot offer a programme the university does not run.
     programs: dict[str, Program] = {}
 
-    year = AcademicYear(label="2025-26", start_date=dt.date(2025, 7, 1),
-                        end_date=dt.date(2026, 6, 30), is_current=True)
-    previous = AcademicYear(label="2024-25", start_date=dt.date(2024, 7, 1),
-                            end_date=dt.date(2025, 6, 30), is_current=False)
+    # Real mode runs the odd term of 2026-27 (the project owner, 7 Dec 2026):
+    # 23BIT in Semester VII, 24BIT V, 25BIT III, 26BIT I. The synthetic demo
+    # keeps the even term of 2025-26.
+    y0 = 2026 if D.REAL_MODE else 2025
+    current_number = 7 if D.REAL_MODE else 6
+    odd_end = (12, 31) if D.REAL_MODE else (11, 30)
+    year = AcademicYear(label=f"{y0}-{(y0 + 1) % 100:02d}", start_date=dt.date(y0, 7, 1),
+                        end_date=dt.date(y0 + 1, 6, 30), is_current=True)
+    previous = AcademicYear(label=f"{y0 - 1}-{y0 % 100:02d}", start_date=dt.date(y0 - 1, 7, 1),
+                            end_date=dt.date(y0, 6, 30), is_current=False)
     db.add_all([previous, year])
     db.flush()
 
@@ -472,11 +478,11 @@ def seed(db: Session) -> None:
         term = SemesterTerm.ODD if number % 2 else SemesterTerm.EVEN
         semester = Semester(
             academic_year_id=year.id, number=number, term=term,
-            start_date=dt.date(2025, 7, 15) if term is SemesterTerm.ODD
-            else dt.date(2026, 1, 5),
-            end_date=dt.date(2025, 11, 30) if term is SemesterTerm.ODD
-            else dt.date(2026, 5, 20),
-            is_current=(number == 6),
+            start_date=dt.date(y0, 7, 15) if term is SemesterTerm.ODD
+            else dt.date(y0 + 1, 1, 5),
+            end_date=dt.date(y0, *odd_end) if term is SemesterTerm.ODD
+            else dt.date(y0 + 1, 5, 20),
+            is_current=(number == current_number),
         )
         db.add(semester)
         db.flush()
@@ -485,8 +491,9 @@ def seed(db: Session) -> None:
     # The terms the *next* cohort will take their electives in. A course is
     # offered once per slot per term, so the courses students choose ahead for
     # are next year's offerings, not a second copy of this year's.
-    upcoming = AcademicYear(label="2026-27", start_date=dt.date(2026, 7, 1),
-                            end_date=dt.date(2027, 6, 30), is_current=False)
+    upcoming = AcademicYear(label=f"{y0 + 1}-{(y0 + 2) % 100:02d}",
+                            start_date=dt.date(y0 + 1, 7, 1),
+                            end_date=dt.date(y0 + 2, 6, 30), is_current=False)
     db.add(upcoming)
     db.flush()
     next_semesters: dict[int, Semester] = {}
@@ -494,10 +501,10 @@ def seed(db: Session) -> None:
         term = SemesterTerm.ODD if number % 2 else SemesterTerm.EVEN
         semester = Semester(
             academic_year_id=upcoming.id, number=number, term=term,
-            start_date=dt.date(2026, 7, 15) if term is SemesterTerm.ODD
-            else dt.date(2027, 1, 5),
-            end_date=dt.date(2026, 11, 30) if term is SemesterTerm.ODD
-            else dt.date(2027, 5, 20),
+            start_date=dt.date(y0 + 1, 7, 15) if term is SemesterTerm.ODD
+            else dt.date(y0 + 2, 1, 5),
+            end_date=dt.date(y0 + 1, 11, 30) if term is SemesterTerm.ODD
+            else dt.date(y0 + 2, 5, 20),
             is_current=False,
         )
         db.add(semester)

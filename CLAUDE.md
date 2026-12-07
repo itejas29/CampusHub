@@ -581,6 +581,17 @@ works like this:
   (23BIT Sem VII, 24BIT V, 25BIT III, 26BIT I), signing in as
   `<roll>@sot.pdpu.ac.in`. No other programme gets generated students.
 - **Mentors** are allocated at random across the ICT faculty, excluding the HoD.
+- **Calendar**: the current term is the odd term of 2026-27 (Semester VII).
+
+The live portal keeps `DEMO_MODE` off, and the seed refuses to run there. To
+load this data on live, run the manual workflow `reseed-live.yml` from master
+and type the confirmation phrase. It runs `ops/aws_reseed.py` in an ECS task,
+which:
+
+1. backs up every table to the documents bucket (`ops-backups/`);
+2. drops the tables and migrates;
+3. seeds;
+4. restores the registrar from the stack secret.
 
 The synthetic demo (`CAMPUSHUB_SEED_SYNTHETIC=1`) is unchanged: it has fictional
 personas only, and those are the accounts on the sign-in page.
