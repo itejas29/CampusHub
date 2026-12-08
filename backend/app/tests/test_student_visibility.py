@@ -17,6 +17,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.services.internships import student_can_see_program
+from app.models.enums import InternshipType
 from app.services.minors import application_window_open, student_can_see_minor
 
 NOW = dt.datetime(2026, 6, 1, tzinfo=dt.timezone.utc)
@@ -33,7 +34,7 @@ def cssi():
 def summer():
     """Announced and opened in Semester VI, with no closing semester."""
     return SimpleNamespace(
-        name="Summer Internship",
+        name="Summer Internship", type=InternshipType.SUMMER,
         target_semester=6, announce_from_semester=6, visible_to_semester=None,
     )
 
@@ -57,10 +58,10 @@ def test_summer_internship_is_not_shown_before_semester_six(semester):
         summer(), semester, has_enrollment=False) is False
 
 
-@pytest.mark.parametrize("semester", [6, 7, 8])
-def test_summer_internship_appears_from_semester_six(semester):
+@pytest.mark.parametrize("semester,visible", [(6, True), (7, False), (8, False)])
+def test_summer_registration_is_shown_only_in_semester_six(semester, visible):
     assert student_can_see_program(
-        summer(), semester, has_enrollment=False) is True
+        summer(), semester, has_enrollment=False) is visible
 
 
 @pytest.mark.parametrize("semester", [1, 2, 3, 4, 5, 6, 7, 8])

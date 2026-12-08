@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.db.locking import locked
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.models.enums import (
-    AuditAction, EnrollmentStatus, EvaluationStatus, NotificationType, OrganizationType,
+    AuditAction, EnrollmentStatus, EvaluationStatus, InternshipType, NotificationType, OrganizationType,
     PENDING_REVIEW_STATUSES, ProgramPhase, ReportFrequency, ReportType, StageStatus,
     SubmissionStatus,
 )
@@ -803,6 +803,24 @@ def phase_note(program, phase: ProgramPhase, current_semester: int | None) -> st
     return None
 
 
+def registration_semester_allowed(program, current_semester: int | None) -> bool:
+    """Summer work follows Semester VI; later students retain their own records.
+
+    This limits new registration, not submissions or assessment of an existing
+    internship in Semester VII. Other programme semester rules remain separate.
+    """
+    return (getattr(program, "type", None) != InternshipType.SUMMER
+            or current_semester == 6)
+
+
+def assert_registration_semester(program, current_semester: int | None) -> None:
+    if not registration_semester_allowed(program, current_semester):
+        raise BusinessRuleError(
+            "Summer Internship registration is for Semester 6 students; "
+            "the internship takes place in the break after Semester 6."
+        )
+
+
 def student_can_see_program(program, current_semester: int | None, *,
                             has_enrollment: bool) -> bool:
     """Whether a programme belongs in a student's own view at all.
@@ -823,6 +841,8 @@ def student_can_see_program(program, current_semester: int | None, *,
     if has_enrollment:
         # Never hide a student's own record from them, whatever the phase.
         return True
+    if not registration_semester_allowed(program, current_semester):
+        return False
     phase = program_phase(program, current_semester)
     return phase not in (ProgramPhase.HIDDEN, ProgramPhase.CONCLUDED)
 
@@ -835,6 +855,10 @@ def registers_early(program, current_semester: int | None) -> bool:
     company) a semester ahead. Work is still submitted only from the
     programme's own semester — see assert_submissions_open.
     """
+    if (getattr(program, "type", None) == InternshipType.SUMMER
+            and current_semester == 6
+            and program_phase(program, current_semester) is ProgramPhase.ANNOUNCED):
+        return True
     early = (getattr(program, "config", None) or {}).get("register_from_semester")
     return (early is not None and current_semester is not None
             and program_phase(program, current_semester) is ProgramPhase.ANNOUNCED
