@@ -167,6 +167,8 @@ def _program_out(db, program: InternshipProgram,
             can_enroll, blocked = False, "You are already enrolled."
         elif not engine.governs_batch(program, student.admission_year):
             can_enroll, blocked = False, f"This programme is {engine.batch_note(program)}."
+        elif not engine.registration_semester_allowed(program, student.current_semester):
+            can_enroll, blocked = False, "Summer Internship registration is for Semester 6 students."
         elif InternshipWindowKind.REGISTRATION in program_windows.kinds_for(program):
             # A window-run programme: the coordinator's registration window is
             # the authority, not the semester alone.
@@ -835,6 +837,7 @@ def enroll(program_id: int, payload: EnrollRequest, db: DbSession,
         # organisation row and resend "Enrolled". Corrections go through the
         # record (PATCH) while the window is open.
         raise ConflictError("You are already registered. Correct your details from your record.")
+    engine.assert_registration_semester(program, student.current_semester)
     track = engine.track_for(program, payload.track)
     engine.assert_registration_organisation(
         db, program, organization_id=payload.organization_id,

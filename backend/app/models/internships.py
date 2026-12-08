@@ -82,7 +82,7 @@ class InternshipProgram(PKMixin, TimestampMixin, Base):
     #: CSSI is announced in Semester II and carried out in Semester III.
     announce_from_semester: Mapped[int | None] = mapped_column(Integer)
     #: Last semester the programme is shown at all. NULL means no upper bound,
-    #: which is how Summer Internship behaves for Semester VII and beyond.
+    #: which keeps existing Summer work available for assessment after Semester VI.
     visible_to_semester: Mapped[int | None] = mapped_column(Integer)
     credits: Mapped[float] = mapped_column(Numeric(4, 1), default=2, nullable=False)
     # ── configuration ─────────────────────────────────────────────────────

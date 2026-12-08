@@ -999,13 +999,13 @@ def seed(db: Session) -> None:
     summer = InternshipProgram(
         code="SI-2025", name="Summer Internship",
         type=InternshipType.SUMMER,
-        description="Semester VII industry internship. Students are allocated a faculty "
+        description="Industry internship in the break after Semester VI, assessed in Semester VII. Students are allocated a faculty "
                     "mentor, submit periodic reports, and are evaluated jointly by the "
                     "faculty mentor and the industry mentor.",
         academic_year_id=year.id, semester_id=semesters[7].id,
         department_id=departments["ICT"].id,
         # Announced in Semester VI, carried out over the following break, and
-        # still visible in Semester VII while it is being assessed.
+        # students who enrolled retain their record in Semester VII for assessment.
         target_semester=6, announce_from_semester=6, visible_to_semester=None,
         credits=4,
         requires_group=False, default_group_size=0, requires_organization=True,

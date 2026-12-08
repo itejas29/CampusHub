@@ -111,15 +111,19 @@ export function InternshipsPage() {
     (org) => allowedTypes.length === 0 || allowedTypes.includes(org.type),
   );
 
+  // Existing Summer records remain under My internships; new registration is
+  // offered only in Semester VI, before the summer break.
+  const registrationPrograms = (programs.data ?? []).filter((p) =>
+    !isStudent || p.type !== "SUMMER" || user?.student?.current_semester === 6);
   const shownPrograms = isStudent
-    ? (programs.data ?? []).filter((p) => p.can_enroll && !p.my_enrollment_id)
-    : programs.data ?? [];
+    ? registrationPrograms.filter((p) => p.can_enroll && !p.my_enrollment_id)
+    : registrationPrograms;
   // Programmes that concern the student but are not open to them yet — most
   // often a registration window the coordinator has not opened. Hiding them
   // left a Semester VI student with "nothing to enrol in" and no idea the
   // Summer Internship was coming.
   const upcomingPrograms = isStudent
-    ? (programs.data ?? []).filter((p) => !p.can_enroll && !p.my_enrollment_id
+    ? registrationPrograms.filter((p) => !p.can_enroll && !p.my_enrollment_id
         && p.phase !== "CONCLUDED" && p.enroll_blocked_reason)
     : [];
 
@@ -135,7 +139,7 @@ export function InternshipsPage() {
           <Card>
             <EmptyState
               title="No internship runs at your semester"
-              description="CSSI runs in Semester III and the Summer Internship from Semester VI. A programme appears here once it concerns you, and your own record stays available afterwards."
+              description="CSSI runs in Semester III. Summer Internship registration is in Semester VI, for the break after Semester VI. A programme appears here once it concerns you, and your own record stays available afterwards."
               icon={<Route className="h-5 w-5" aria-hidden />}
             />
           </Card>

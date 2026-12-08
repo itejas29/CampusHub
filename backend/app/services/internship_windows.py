@@ -99,6 +99,9 @@ def assert_can_register(db: Session, program: InternshipProgram, student: Studen
     the programme runs. A student who registered keeps edit access for as long
     as the window stays open, even if their semester has since advanced.
     """
+    if not already_enrolled:
+        from app.services.internships import assert_registration_semester
+        assert_registration_semester(program, student.current_semester)
     now = now or utcnow()
     window = registration_window(db, program)
     if window is None or not window.is_open_at(now):
