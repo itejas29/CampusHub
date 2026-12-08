@@ -16,6 +16,7 @@ class Settings(BaseSettings):
         env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore"
     )
 
+    ELECTIVES_ENABLED: bool = False
     ACADEMIC_GRADES_ENABLED: bool = False
     PROJECT_NAME: str = "CampusHub"
     ENVIRONMENT: Literal["development", "staging", "production"] = "development"

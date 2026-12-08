@@ -162,34 +162,7 @@ export function StudentProfilePage() {
             </CardBody>
           </Card>
 
-          <Card>
-            <CardHeader title="Elective allocations" />
-            <CardBody className="p-0">
-              {academic.elective_allocations.length === 0 ? (
-                <div className="p-5">
-                  <EmptyState title="No electives allocated yet" />
-                </div>
-              ) : (
-                <TableWrap>
-                  <THead>
-                    <TH>Component</TH><TH>Course</TH><TH>Section</TH><TH>Status</TH>
-                  </THead>
-                  <TBody>
-                    {academic.elective_allocations.map((a, i) => (
-                      <TR key={i}>
-                        <TD>{a.component ?? a.component_code}</TD>
-                        <TD>
-                          <span className="tabular">{a.course_code}</span> · {a.course_title}
-                        </TD>
-                        <TD>{a.section ?? "—"}</TD>
-                        <TD><Badge tone="info">{a.status.toLowerCase()}</Badge></TD>
-                      </TR>
-                    ))}
-                  </TBody>
-                </TableWrap>
-              )}
-            </CardBody>
-          </Card>
+
 
           {academic.mooc_registrations.length > 0 && (
             <Card>

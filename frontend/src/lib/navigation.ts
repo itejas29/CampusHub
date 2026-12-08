@@ -1,6 +1,6 @@
 import {
-  Award, BadgeCheck, Contact, BarChart3, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList,
-  FileStack, GraduationCap, Users, Layers, LayoutDashboard, Library, Megaphone,
+  Award, BadgeCheck, Contact, BarChart3, Building2, CalendarClock, CalendarDays, ClipboardList,
+  GraduationCap, Users, LayoutDashboard, Library, Megaphone,
   Network, Route, School, ScrollText, Settings, Sparkles, TrendingUp, UserCheck, UserCog, UserSquare2,
   type LucideIcon,
 } from "lucide-react";
@@ -63,15 +63,7 @@ export const NAVIGATION: NavSection[] = [
       { label: "Curriculum", to: "/academics/curriculum", icon: Library, roles: STUDENT },
       { label: "My Achievements", to: "/achievements", icon: Award, roles: STUDENT },
       // Offered from the semester the student's own curriculum first places such
-      // a slot in — a first-year sees none of the three.
-      {
-        label: "Open Electives", to: "/academics/open-electives", icon: BookOpen,
-        roles: STUDENT, studentSection: "open_electives",
-      },
-      {
-        label: "Core Electives", to: "/academics/core-electives", icon: Layers,
-        roles: STUDENT, studentSection: "core_electives",
-      },
+      // a slot in.
       {
         label: "NPTEL / MOOC", to: "/academics/nptel", icon: BadgeCheck,
         roles: STUDENT, studentSection: "nptel",
@@ -168,22 +160,6 @@ export const NAVIGATION: NavSection[] = [
       {
         label: "Curriculum", to: "/admin/curriculum", icon: ScrollText,
         permission: "academics:manage",
-      },
-      // Where a coordinator opens choice filling and sets its deadline. The
-      // Head of Department gets the same screen, read-only.
-      {
-        label: "Registration Rounds", to: "/admin/elective-rounds", icon: CalendarClock,
-        permission: "electives:manage",
-        coordinates: ["OPEN_ELECTIVE", "CORE_ELECTIVE"],
-      },
-      {
-        label: "Registration Rounds", to: "/admin/elective-rounds", icon: CalendarClock,
-        roles: ["HOD"],
-      },
-      {
-        label: "Elective Allocation", to: "/admin/electives", icon: FileStack,
-        permission: "electives:manage",
-        coordinates: ["OPEN_ELECTIVE", "CORE_ELECTIVE"],
       },
       {
         label: "NPTEL / NCC", to: "/admin/nptel", icon: BadgeCheck,

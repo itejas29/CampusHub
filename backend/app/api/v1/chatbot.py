@@ -22,7 +22,7 @@ def get_chatbot_config(current_user: CurrentUser, db: DbSession):
     if current_user.has_role(Role.STUDENT):
         greeting = (
             f"Hello {current_user.full_name}! I am your CampusHub Academic Assistant. "
-            f"Ask me about your internship reports, mentor, electives, or campus policies."
+            f"Ask me about your internship reports, mentor, or campus policies."
         )
         suggestions = [
             "What is my internship status?",

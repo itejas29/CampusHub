@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlertTriangle, BookOpen, CalendarClock, GraduationCap, Megaphone, ShieldCheck,
+  AlertTriangle, CalendarClock, GraduationCap, Megaphone, ShieldCheck,
   TrendingUp, UserCog, Users,
 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
@@ -13,8 +13,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { TBody, TD, TH, THead, TR, TableWrap } from "@/components/ui/Table";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { humanise } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
 import type { HodDashboard as Data } from "@/types";
 import { DepartmentScoresCard } from "./PerformanceScore";
 
@@ -155,47 +154,7 @@ export function HodDashboard({ departmentCode }: { departmentCode?: string }) {
 
           <DepartmentScoresCard />
 
-          <Card>
-            <CardHeader
-              title="Elective registration rounds"
-              description="Opened, extended and locked by the module's coordinator — by you, for a module you are covering."
-              icon={<BookOpen className="h-4 w-4 text-ink-subtle" aria-hidden />}
-            />
-            {data.rounds.length === 0 ? (
-              <EmptyState compact title="No rounds yet"
-                          description="Rounds appear here once a coordinator creates one." />
-            ) : (
-              <TableWrap>
-                <THead>
-                  <TH>Round</TH>
-                  <TH width="18%">Family</TH>
-                  <TH width="20%">Closes</TH>
-                  <TH width="12%" align="right">Students</TH>
-                  <TH width="14%">Status</TH>
-                </THead>
-                <TBody>
-                  {data.rounds.map((round) => (
-                    <TR key={round.id}>
-                      <TD>
-                        <p className="font-medium text-ink">{round.title}</p>
-                        <p className="font-mono text-2xs text-ink-subtle">{round.code}</p>
-                      </TD>
-                      <TD className="text-xs text-ink-muted">
-                        {humanise(round.component_type)}
-                      </TD>
-                      <TD className="text-xs text-ink-muted">
-                        {formatDateTime(round.closes_at)}
-                      </TD>
-                      <TD align="right" className="tabular">
-                        {round.eligible_student_count}
-                      </TD>
-                      <TD><StatusBadge status={round.status} /></TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </TableWrap>
-            )}
-          </Card>
+
         </div>
 
         <div className="space-y-5">

@@ -575,3 +575,9 @@ The portal records course completion without academic marks, ignores CPI in
 minor eligibility/ranking, and retains internship evaluation scores. A configured
 non-grade ranking policy is still required for seat allocation; disabling grades
 does not invent a replacement allocation rule.
+
+Open and core elective registration/allocation are disabled by default
+(`ELECTIVES_ENABLED=false`). Their screens, dashboard actions and coordinator
+controls are hidden, and direct elective API requests return 404. Stored
+preferences, allocations and curricula are retained. NPTEL/MOOC and minors
+remain available. Re-enabling the full module also requires restoring its UI routes.
