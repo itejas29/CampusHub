@@ -65,7 +65,9 @@ def test_an_unmatched_question_says_it_was_not_understood(api, world, login):
     assert "couldn't match" in reply
 
 
-def test_every_link_the_assistant_gives_is_a_page_the_app_has(api, world, login, mentored):
+def test_every_link_the_assistant_gives_is_a_page_the_app_has(api, world, login, mentored, monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "ELECTIVES_ENABLED", False)
     routes = {"/"} | {"/" + p for p in re.findall(r'path="([^"]+)"', APP_ROUTES.read_text())}
     questions = ["hi", "my name", "who is my mentor", "my meetings", "internship status",
                  "are electives open", "minor", "nptel", "my cpi", "attendance", "grading"]

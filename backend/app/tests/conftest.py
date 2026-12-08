@@ -14,6 +14,8 @@ def legacy_grading_policy_tests(monkeypatch):
     # Production defaults to no academic grades; dedicated tests cover that mode.
     from app.core.config import settings
     monkeypatch.setattr(settings, "ACADEMIC_GRADES_ENABLED", True)
+    # Retain coverage of the optional legacy allocation engine.
+    monkeypatch.setattr(settings, "ELECTIVES_ENABLED", True)
 
 
 @pytest.fixture

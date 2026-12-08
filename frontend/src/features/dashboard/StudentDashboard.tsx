@@ -24,7 +24,7 @@ import { ScoreRing } from "./widgets/ScoreRing";
 type Component = NonNullable<Data["curriculum_semester"]>["components"][number];
 
 /** Slots the student chooses or registers for, as opposed to compulsory ones. */
-const CHOICE_TYPES = new Set(["OPEN_ELECTIVE", "PROGRAM_CORE_ELECTIVE", "MOOC"]);
+const CHOICE_TYPES = new Set(["MOOC"]);
 
 const TYPE_LABELS: Record<string, string> = {
   CORE: "Core course",
@@ -39,8 +39,6 @@ const TYPE_LABELS: Record<string, string> = {
 /** The screen where a slot is acted on; compulsory slots have none. */
 function componentLink(component: Component): string | null {
   switch (component.component_type) {
-    case "OPEN_ELECTIVE": return `/academics/open-electives/${component.id}`;
-    case "PROGRAM_CORE_ELECTIVE": return `/academics/core-electives/${component.id}`;
     case "MOOC": return "/academics/nptel";
     default: return null;
   }
@@ -109,10 +107,6 @@ export function StudentDashboard() {
   const semesterNumber = student?.current_semester ?? stat("semester")?.value;
   const backlogs = student?.backlog_count ?? 0;
 
-  // Allotments outside this semester's table — an early round for next term.
-  const shownInTable = new Set(components.map((c) => c.id));
-  const otherAllotments = (data.allocated_electives ?? []).filter((a) => !shownInTable.has(a.component_id));
-
   const soonest = [...data.action_items]
     .filter((item) => item.due_at)
     .sort((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""))[0] ?? data.action_items[0];
@@ -139,7 +133,7 @@ export function StudentDashboard() {
           <>
             {pendingCount > 0 && pending?.link && (
               <LinkButton to={pending.link} variant="accent" icon={<Sparkles className="h-4 w-4" aria-hidden />}>
-                Elective actions
+                NPTEL actions
               </LinkButton>
             )}
             <LinkButton to="/profile" variant="secondary">View profile</LinkButton>
@@ -179,14 +173,14 @@ export function StudentDashboard() {
       {/* Performance — every figure is the student's own record. */}
       <section aria-label="Academic summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <MetricCard
-          label="Elective choices"
+          label="NPTEL choices"
           visual={
             <ScoreRing
               value={settledChoices} max={choiceSlots.length} size={72} stroke={7}
               tone={choiceSlots.length > 0 && settledChoices === choiceSlots.length ? "success" : "accent"}
               label={choiceSlots.length > 0
-                ? `${settledChoices} of ${choiceSlots.length} elective slots settled`
-                : "No elective slot this semester"}
+                ? `${settledChoices} of ${choiceSlots.length} NPTEL slots settled`
+                : "No NPTEL slot this semester"}
             >
               <span className="font-heading text-sm font-semibold tabular-nums text-ink">
                 {choiceSlots.length > 0 ? `${settledChoices}/${choiceSlots.length}` : "—"}
@@ -197,7 +191,7 @@ export function StudentDashboard() {
           hint={!semester
             ? "Curriculum not on record"
             : choiceSlots.length === 0
-              ? `No elective slot in Semester ${roman(semester.semester_number)}`
+              ? `No NPTEL slot in Semester ${roman(semester.semester_number)}`
               : "Allotted, submitted or registered"}
         />
         <MetricCard
@@ -209,7 +203,7 @@ export function StudentDashboard() {
             : "Curriculum not on record"}
         />
         <MetricCard
-          label="Elective actions"
+          label="NPTEL actions"
           to={pendingCount > 0 ? pending?.link : null}
           visual={
             <IconBadge
@@ -235,7 +229,7 @@ export function StudentDashboard() {
               <EmptyState
                 compact
                 title="Nothing pending"
-                description="You have no open elective windows or internship steps right now."
+                description="You have no NPTEL submissions or internship steps right now."
               />
             ) : (
               <ul className="divide-y divide-line">
@@ -291,49 +285,6 @@ export function StudentDashboard() {
             </section>
           )}
 
-          {otherAllotments.length > 0 && (
-            <Card>
-              <CardHeader
-                title="Other elective allotments"
-                description="Seats from rounds outside this semester's requirements."
-                icon={<CheckCircle2 className="h-4 w-4 text-success" aria-hidden />}
-              />
-              <TableWrap>
-                <THead>
-                  <TH>Course</TH>
-                  <TH>Slot</TH>
-                  <TH align="right">Credits</TH>
-                  <TH>Section</TH>
-                  <TH>Status</TH>
-                </THead>
-                <TBody>
-                  {otherAllotments.map((alloc) => (
-                    <TR key={alloc.id}>
-                      <TD>
-                        <span className="font-mono text-xs font-semibold text-ink">{alloc.course_code}</span>
-                        <span className="block text-sm text-ink">{alloc.course_title}</span>
-                      </TD>
-                      <TD className="text-ink-muted">
-                        {alloc.link
-                          ? <Link to={alloc.link} className="hover:text-accent hover:underline">{alloc.component_title ?? alloc.component_code}</Link>
-                          : alloc.component_title ?? alloc.component_code}
-                      </TD>
-                      <TD align="right" className="font-mono tabular-nums">{alloc.credits}</TD>
-                      <TD>{alloc.section_name ?? "—"}</TD>
-                      <TD>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <StatusBadge status={alloc.status} />
-                          {alloc.preference_order_granted && (
-                            <span className="text-xs text-success">Preference #{alloc.preference_order_granted}</span>
-                          )}
-                        </div>
-                      </TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </TableWrap>
-            </Card>
-          )}
         </div>
 
         {/* Right rail */}

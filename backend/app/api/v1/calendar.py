@@ -8,6 +8,7 @@ import datetime as dt
 from fastapi import APIRouter, Query
 from sqlalchemy import or_, select
 
+from app.core.modules import module_enabled
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import ValidationError
 from app.models.academics import CourseOffering, CurriculumComponent
@@ -83,7 +84,7 @@ def calendar(
         ).all()
         seen: set[int] = set()
         for closes_at, title, component_id, component_type in rows:
-            if component_id in seen:
+            if not module_enabled(component_type) or component_id in seen:
                 continue
             seen.add(component_id)
             items.append(CalendarItem(

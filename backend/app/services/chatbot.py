@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.academics import ElectiveRegistrationWindow, MoocRegistration
 from app.models.engagement import MentorAssignment, MentorMeeting, Notification
 from app.models.enums import (
@@ -187,7 +188,7 @@ IST = ZoneInfo("Asia/Kolkata")
 
 STUDENT_SUGGESTIONS = ["What is my name and roll number?", "Who is my mentor?",
                        "Show my meeting requests", "What is my internship status?",
-                       "Are elective registrations open?"]
+                       "Show my NPTEL courses"]
 FACULTY_SUGGESTIONS = ["Show pending meeting requests", "Show my mentees",
                        "What needs my review?", "What is my performance score?"]
 ADMIN_SUGGESTIONS = ["Who am I signed in as?", "Show a portal summary"]
@@ -222,8 +223,8 @@ def _suggest(user: User) -> list[str]:
 # ── shared answers ────────────────────────────────────────────────────────
 def _greeting(user: User, context: dict[str, Any]) -> Answer:
     if user.has_role(Role.STUDENT):
-        what = ("your details, your mentor and meeting requests, your internship, open "
-                "elective rounds, your minor and your NPTEL courses")
+        what = ("your details, your mentor and meeting requests, your internship, "
+                "your minor and your NPTEL courses")
     elif user.has_role(Role.FACULTY, Role.HOD):
         what = ("your meeting requests, your mentees, work waiting for your review, your "
                 "roles and your performance score")
@@ -265,7 +266,7 @@ def _no_policy_record(topic: str) -> Answer:
 def _fallback(user: User, query: str) -> Answer:
     return (f"I couldn't match “{query.strip()[:120]}” to anything I can look up.\n\n"
             "I answer from your own records — try one of the questions below, or ask it "
-            "with a key word such as *mentor*, *meeting*, *internship*, *elective*, *minor* "
+            "with a key word such as *mentor*, *meeting*, *internship*, *minor* "
             "or *NPTEL*.",
             [ChatActionLink(title="Dashboard", path="/")], _suggest(user))
 
@@ -344,7 +345,7 @@ def _student_internships(db: Session, student: Student) -> Answer:
         return ("You are not registered for any internship or project right now. When your "
                 "coordinator opens registration, it appears on the Internships page.",
                 [ChatActionLink(title="Internships", path="/internships")],
-                ["Who is my mentor?", "Are elective registrations open?"])
+                ["Who is my mentor?", "Show my NPTEL courses"])
     blocks = []
     for e in enrollments:
         stage = db.get(InternshipStage, e.current_stage_id) if e.current_stage_id else None
@@ -366,6 +367,8 @@ def _student_internships(db: Session, student: Student) -> Answer:
 
 
 def _student_electives(db: Session, student: Student) -> Answer:
+    if not settings.ELECTIVES_ENABLED:
+        return ("The elective module is unavailable.", [], ["What is my internship status?", "Who is my mentor?"])
     now = dt.datetime.now(dt.timezone.utc)
     rounds = [w for w in db.scalars(select(ElectiveRegistrationWindow).where(
                   ElectiveRegistrationWindow.status == RegistrationWindowStatus.OPEN))
@@ -566,7 +569,7 @@ def _admin_summary(db: Session) -> Answer:
     rounds = db.scalar(select(func.count(ElectiveRegistrationWindow.id)).where(
         ElectiveRegistrationWindow.status == RegistrationWindowStatus.OPEN)) or 0
     return (f"### Portal summary\n\n- **Students:** {students}\n- **Active faculty:** {faculty}\n"
-            f"- **Open elective rounds:** {rounds}",
+            + (f"- **Open elective rounds:** {rounds}" if settings.ELECTIVES_ENABLED else ""),
             [ChatActionLink(title="Administration", path="/admin")], [])
 
 

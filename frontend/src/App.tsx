@@ -17,8 +17,6 @@ const HodDashboard = lazy(() => import("@/features/dashboard/HodDashboard").then
 const CourseCataloguePage = lazy(() => import("@/features/academics/CourseCataloguePage").then((m) => ({ default: m.CourseCataloguePage })));
 const CurriculumExplorerPage = lazy(() => import("@/features/academics/CurriculumExplorerPage").then((m) => ({ default: m.CurriculumExplorerPage })));
 const CurriculumPage = lazy(() => import("@/features/academics/CurriculumPage").then((m) => ({ default: m.CurriculumPage })));
-const ElectiveListPage = lazy(() => import("@/features/academics/ElectiveListPage").then((m) => ({ default: m.ElectiveListPage })));
-const ElectiveWorkspacePage = lazy(() => import("@/features/academics/ElectiveWorkspacePage").then((m) => ({ default: m.ElectiveWorkspacePage })));
 const MinorsPage = lazy(() => import("@/features/academics/MinorsPage").then((m) => ({ default: m.MinorsPage })));
 const NptelPage = lazy(() => import("@/features/academics/NptelPage").then((m) => ({ default: m.NptelPage })));
 const InternshipRecordPage = lazy(() => import("@/features/internships/InternshipRecordPage").then((m) => ({ default: m.InternshipRecordPage })));
@@ -44,12 +42,10 @@ const AuditLogPage = lazy(() => import("@/features/admin/AuditLogPage").then((m)
 const CurriculumAdminPage = lazy(() => import("@/features/admin/CurriculumAdminPage").then((m) => ({ default: m.CurriculumAdminPage })));
 const StudentProfilePage = lazy(() => import("@/features/people/StudentProfilePage").then((m) => ({ default: m.StudentProfilePage })));
 const DepartmentsPage = lazy(() => import("@/features/admin/DepartmentsPage").then((m) => ({ default: m.DepartmentsPage })));
-const ElectiveAdminPage = lazy(() => import("@/features/admin/ElectiveAdminPage").then((m) => ({ default: m.ElectiveAdminPage })));
 const EventsAdminPage = lazy(() => import("@/features/admin/EventsAdminPage").then((m) => ({ default: m.EventsAdminPage })));
 const FacultyAdminPage = lazy(() => import("@/features/admin/FacultyAdminPage").then((m) => ({ default: m.FacultyAdminPage })));
 const MinorAdminPage = lazy(() => import("@/features/admin/MinorAdminPage").then((m) => ({ default: m.MinorAdminPage })));
 const NptelAdminPage = lazy(() => import("@/features/admin/NptelAdminPage").then((m) => ({ default: m.NptelAdminPage })));
-const RegistrationRoundsPage = lazy(() => import("@/features/admin/RegistrationRoundsPage").then((m) => ({ default: m.RegistrationRoundsPage })));
 const RoleAssignmentsPage = lazy(() => import("@/features/admin/RoleAssignmentsPage").then((m) => ({ default: m.RoleAssignmentsPage })));
 const SemesterPromotionPage = lazy(() => import("@/features/admin/SemesterPromotionPage").then((m) => ({ default: m.SemesterPromotionPage })));
 const StudentsAdminPage = lazy(() => import("@/features/admin/StudentsAdminPage").then((m) => ({ default: m.StudentsAdminPage })));
@@ -100,54 +96,6 @@ export default function App() {
 
                 {/* ── Academics ─────────────────────────────────────── */}
                 <Route path="academics/curriculum" element={<CurriculumPage />} />
-                {/* Notifications stored before Open and Core were split still
-                    carry the old combined path. Send them somewhere real. */}
-                <Route
-                  path="academics/electives"
-                  element={<Navigate to="/academics/open-electives" replace />}
-                />
-                <Route
-                  path="academics/electives/:componentId"
-                  element={<Navigate to="/academics/open-electives" replace />}
-                />
-                <Route
-                  path="academics/open-electives"
-                  element={
-                    <ElectiveListPage
-                      componentType="OPEN_ELECTIVE"
-                      title="Open Electives"
-                      description="Broadening electives taken outside your own department. The source restriction for each slot comes from your curriculum."
-                      basePath="/academics/open-electives"
-                    />
-                  }
-                />
-                <Route
-                  path="academics/open-electives/:componentId"
-                  element={
-                    <ElectiveWorkspacePage
-                      backLabel="Open Electives" backTo="/academics/open-electives"
-                    />
-                  }
-                />
-                <Route
-                  path="academics/core-electives"
-                  element={
-                    <ElectiveListPage
-                      componentType="PROGRAM_CORE_ELECTIVE"
-                      title="Program Core Electives"
-                      description="Specialisation electives within your programme's own tracks — Software and Networks, Artificial Intelligence, Communication and Signal Processing, and Embedded and VLSI."
-                      basePath="/academics/core-electives"
-                    />
-                  }
-                />
-                <Route
-                  path="academics/core-electives/:componentId"
-                  element={
-                    <ElectiveWorkspacePage
-                      backLabel="Core Electives" backTo="/academics/core-electives"
-                    />
-                  }
-                />
                 <Route path="academics/nptel" element={<NptelPage />} />
                 <Route path="academics/minors" element={<MinorsPage />} />
                 <Route
@@ -358,29 +306,6 @@ export default function App() {
                   element={
                     <RequireAccess permission="academics:manage">
                       <CurriculumAdminPage />
-                    </RequireAccess>
-                  }
-                />
-                <Route
-                  path="admin/elective-rounds"
-                  element={
-                    <RequireAccess
-                      permission="electives:manage"
-                      coordinates={["OPEN_ELECTIVE", "CORE_ELECTIVE"]}
-                      orRoles={["HOD"]}
-                    >
-                      <RegistrationRoundsPage />
-                    </RequireAccess>
-                  }
-                />
-                <Route
-                  path="admin/electives"
-                  element={
-                    <RequireAccess
-                      permission="electives:manage"
-                      coordinates={["OPEN_ELECTIVE", "CORE_ELECTIVE"]}
-                    >
-                      <ElectiveAdminPage />
                     </RequireAccess>
                   }
                 />

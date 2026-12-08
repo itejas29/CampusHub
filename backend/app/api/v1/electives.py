@@ -21,6 +21,7 @@ from app.core.errors import (
     BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError,
     ValidationError,
 )
+from app.core.modules import require_electives_enabled
 from app.core.rate_limit import ExportLimit
 from app.core.rbac import P
 from app.models.academics import (
@@ -56,7 +57,8 @@ from app.services.eligibility import (
 from app.services import serializers
 from app.services.serializers import component_out, offering_out, section_out
 
-router = APIRouter(prefix="/electives", tags=["electives"])
+router = APIRouter(prefix="/electives", tags=["electives"],
+                   dependencies=[Depends(require_electives_enabled)])
 
 #: Elective administration is reachable either by the institution-wide
 #: permission or by actually coordinating one of the elective families. The

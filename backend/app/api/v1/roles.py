@@ -12,6 +12,7 @@ import datetime as dt
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 
+from app.core.modules import module_enabled
 from app.core.deps import DbSession, require_permission
 from app.core.errors import (
     BusinessRuleError, ConflictError, NotFoundError, ValidationError,
@@ -106,7 +107,7 @@ def _load(db, assignment: FacultyRoleAssignment) -> RoleAssignmentOut:
 @router.get("/domains")
 def domains(_: User = Depends(require_permission(P["ROLE_ASSIGN"]))) -> list[dict]:
     """The coordination vocabulary, for building the assignment form."""
-    return [{"value": d.value, "label": DOMAIN_LABELS[d]} for d in CoordinationDomain]
+    return [{"value": d.value, "label": DOMAIN_LABELS[d]} for d in CoordinationDomain if module_enabled(d)]
 
 
 @router.get("/definitions", response_model=list[RoleDefinition])
@@ -152,7 +153,7 @@ def list_assignments(
     return [_load(db, a) for a in db.scalars(stmt.order_by(
         FacultyRoleAssignment.role, FacultyRoleAssignment.domain,
         FacultyRoleAssignment.department_id,
-    ))]
+    )) if module_enabled(a.domain)]
 
 
 @router.get("/matrix", response_model=RoleMatrix)
@@ -179,6 +180,8 @@ def matrix(
     gaps: list[dict] = []
 
     for domain in CoordinationDomain:
+        if not module_enabled(domain):
+            continue
         for department in departments:
             holders = [
                 a for a in assignments
@@ -216,7 +219,7 @@ def matrix(
     faculty_rows = list(db.scalars(faculty_stmt))
     summary = []
     for faculty in faculty_rows:
-        held = [a for a in assignments if a.faculty_id == faculty.id]
+        held = [a for a in assignments if a.faculty_id == faculty.id and module_enabled(a.domain)]
         summary.append({
             "faculty_id": faculty.id,
             "name": faculty.user.full_name,
@@ -247,7 +250,7 @@ def matrix(
     summary.sort(key=lambda r: (-len(r["coordinations"]), r["name"]))
 
     return RoleMatrix(
-        domains=[d.value for d in CoordinationDomain],
+        domains=[d.value for d in CoordinationDomain if module_enabled(d)],
         roles=[RoleDefinition(value=r.value, label=ROLE_LABELS[r],
                               description=ASSIGNED_ROLE_CAPABILITIES[r])
                for r in AssignedRole],
@@ -260,6 +263,8 @@ def assign(
     payload: RoleAssignmentCreate, db: DbSession,
     user: User = Depends(require_permission(P["ROLE_ASSIGN"])),
 ) -> RoleAssignmentOut:
+    if not module_enabled(payload.domain):
+        raise NotFoundError("The elective module is unavailable.")
     faculty = db.get(Faculty, payload.faculty_id)
     if faculty is None:
         raise NotFoundError("Faculty member not found.")

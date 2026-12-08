@@ -10,6 +10,8 @@ from sqlalchemy import func, select
 from app.core.deps import CurrentUser, DbSession, get_optional_faculty, require_permission
 from app.core.errors import PermissionDeniedError
 from app.core.rbac import P, has_permission
+from app.core.config import settings
+from app.core.modules import module_enabled
 from app.models.academics import (
     Course, CourseOffering, CurriculumComponent, ElectiveAllocation, ElectivePreference,
     ElectiveRegistrationWindow, MoocRegistration,
@@ -106,13 +108,16 @@ def student_dashboard(db: DbSession, user: CurrentUser) -> StudentDashboard:
         raise PermissionDeniedError("This dashboard is only available to students.")
     now = utcnow()
 
-    components = components_for_semester(db, student, student.current_semester)
+    components = [c for c in components_for_semester(db, student, student.current_semester)
+                  if module_enabled(c.component_type)]
     allocations = list(db.scalars(select(ElectiveAllocation).where(
         ElectiveAllocation.student_id == student.id,
         ElectiveAllocation.status.in_([AllocationStatus.ALLOCATED,
                                        AllocationStatus.CONFIRMED]),
         registration.visible_allocations(),
     )))
+    allocations = [a for a in allocations
+                   if a.curriculum_component and module_enabled(a.curriculum_component.component_type)]
     enrollments = list(db.scalars(select(InternshipEnrollment).where(
         InternshipEnrollment.student_id == student.id
     )))
@@ -196,6 +201,8 @@ def student_dashboard(db: DbSession, user: CurrentUser) -> StudentDashboard:
     # in the pending count.
     early_pending = []
     for component, window in registration.early_rounds(db, student):
+        if not module_enabled(component.component_type):
+            continue
         status = registration.status_for(db, component, student, now)
         if status.can_submit and not registration.has_submitted(db, student, component):
             early_pending.append(component)
@@ -400,6 +407,8 @@ def hod_dashboard(db: DbSession, user: CurrentUser,
 
     modules = []
     for domain in CoordinationDomain:
+        if not module_enabled(domain):
+            continue
         held = [a for a in grants if a.domain == domain]
         coordinators = [a for a in held if a.role == AssignedRole.COORDINATOR]
         modules.append({
@@ -435,7 +444,7 @@ def hod_dashboard(db: DbSession, user: CurrentUser,
             "is_accepting": w.is_open_at(now),
             "eligible_student_count": registration.count_students_in_window(db, w),
         }
-        for w in windows
+        for w in windows if settings.ELECTIVES_ENABLED
     ]
 
     stats = [
@@ -448,6 +457,8 @@ def hod_dashboard(db: DbSession, user: CurrentUser,
         StatCard(key="open_rounds", label="Rounds accepting preferences",
                  value=sum(1 for r in rounds if r["is_accepting"])),
     ]
+    if not settings.ELECTIVES_ENABLED:
+        stats = [s for s in stats if s.key != "open_rounds"]
     hod = db.get(Faculty, department.hod_faculty_id) if department.hod_faculty_id else None
     return HodDashboard(
         department={"id": department.id, "code": department.code,
@@ -620,6 +631,8 @@ def _coordination_portfolios(db, user: User) -> list[dict]:
     now = utcnow()
     out: list[dict] = []
     for c in scope.coordinations_for(db, user, AssignedRole.COORDINATOR):
+        if not module_enabled(c.domain):
+            continue
         base = {
             "domain": c.domain.value, "department_id": c.department_id,
             "department_code": c.department_code,
@@ -769,6 +782,9 @@ def admin_dashboard(
         StatCard(key="elective_allocation", label="Elective preferences unallocated",
                  value=max(unallocated_prefs, 0), link="/admin/electives"),
     ]
+
+    if not settings.ELECTIVES_ENABLED:
+        pending_actions = [s for s in pending_actions if s.key != "elective_allocation"]
 
     by_semester = [
         BreakdownItem(label=f"Semester {row[0]}", value=int(row[1]), total=students)
