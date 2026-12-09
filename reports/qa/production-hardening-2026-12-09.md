@@ -36,3 +36,16 @@ Only the isolated, quarter-vCPU AWS staging task with synthetic SQLite data was 
 ## Human acceptance still required
 
 College representatives must execute and sign the acceptance checklist, approve data authority and retention, nominate the support backup and agree expected concurrency and response times. The repository security review and regression tests are engineering checks, not an independent paid security assessment. Shared testing passwords remain unchanged at the owner's explicit request and must be addressed before a paid production launch.
+
+
+## Post-release verification
+
+PR #27 merged as `309f1758d539f972f8087cac4758649e50be738b`. GitHub deployment run `48244824061` passed the synthetic staging gate, schema-only migration and live rollout; Vercel then promoted the frontend. The public login page returned 200 with enforced CSP, no public demo shortcuts, `demo_mode=false` and zero observed browser CSP violations. All 34 hosted journey cases were covered: the first run passed 30; targeted reruns addressed two remote test-teardown races and two browser connection timeouts. This is not a claim of one clean hosted 34-test run; the isolated CI browser suite passed cleanly.
+
+Master protection was applied and read back: one approving review, approval after the latest push, strict `release-gate` and `CampusHub tests`, administrator enforcement, conversation resolution, no force pushes and no deletion. Local development and AWS staging remain synthetic.
+
+Full bucket quarantine is active. Direct reads allowed a clean test object and explicitly denied the harmless detected EICAR object, including a privileged root request. Temporary scanner-test versions were removed. Existing administrator authentication returned 200; its earlier first-login restriction remains in place. No password or first-login policy was changed. Existing HoD authentication, dashboard, student/faculty browsing, a department document checksum and anonymous-download denial passed against the live Vercel-to-AWS path.
+
+The first live clean upload exposed a low-traffic queue latency failure: it failed closed after 20,081 ms with no document row, while the worker completed 2,226 ms later. AWS documents that nonzero SQS batch windows can wait up to 20 seconds under low traffic. The scanner CloudFormation stack was updated in place to one-message batches with a zero-second batching window; only the queue consumer changed and no resources were replaced. The repeated live upload returned 201 in 1,091 ms and downloaded matching bytes. The verification task exited 0, removed its temporary database row, and confirmed the aggregate password/first-login fingerprint was unchanged. Exact temporary S3 versions and verification task definitions were cleaned up, including the failed test upload's retained version after verifying its exact bytes.
+
+The operations probe now checks database readiness. Availability, database, backup and scanner alarms were healthy at verification. Added API 5xx and duration log filters passed synthetic filter tests; error/latency alarms use the existing confirmed operations topic. These additions detect partial API failures even while readiness remains healthy. Source configuration for the operational queue correction and final evidence is submitted separately under the active review gate.

@@ -594,8 +594,8 @@
             "Arn"
           ]
         },
-        "BatchSize": 5,
-        "MaximumBatchingWindowInSeconds": 1,
+        "BatchSize": 1,
+        "MaximumBatchingWindowInSeconds": 0,
         "ScalingConfig": {
           "MaximumConcurrency": 2
         },
