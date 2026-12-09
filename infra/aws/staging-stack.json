@@ -1,0 +1,354 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Ephemeral CampusHub synthetic staging. No live database, document bucket, user roster or signing secret is attached.",
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
+    }
+  },
+  "Parameters": {
+    "VpcId": {
+      "Type": "AWS::EC2::VPC::Id"
+    },
+    "Subnets": {
+      "Type": "List<AWS::EC2::Subnet::Id>"
+    },
+    "Cluster": {
+      "Type": "String"
+    },
+    "InfrastructureRoleArn": {
+      "Type": "String"
+    },
+    "Image": {
+      "Type": "String"
+    },
+    "ScannerGroupId": {
+      "Type": "AWS::EC2::SecurityGroup::Id"
+    }
+  },
+  "Resources": {
+    "SigningSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "Description": "Independent staging JWT signing",
+        "GenerateSecretString": {
+          "PasswordLength": 64,
+          "ExcludePunctuation": true,
+          "IncludeSpace": false
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Independent staging JWT signing",
+          "must": [
+            "Never reuse live secrets or expose values to browser assets."
+          ]
+        }
+      }
+    },
+    "AccessSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "Description": "Private server-to-server staging access",
+        "GenerateSecretString": {
+          "PasswordLength": 64,
+          "ExcludePunctuation": true,
+          "IncludeSpace": false
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Private server-to-server staging access",
+          "must": [
+            "Never reuse live secrets or expose values to browser assets."
+          ]
+        }
+      }
+    },
+    "Logs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/campushub/${AWS::StackName}/api"
+        },
+        "RetentionInDays": 14
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Staging diagnostics",
+          "must": [
+            "Synthetic records only; no secret or token logging."
+          ]
+        }
+      }
+    },
+    "Group": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "VpcId"
+        },
+        "GroupDescription": "Isolated staging API; no database egress",
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "0.0.0.0/0"
+          },
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 3310,
+            "ToPort": 3310,
+            "DestinationSecurityGroupId": {
+              "Ref": "ScannerGroupId"
+            }
+          }
+        ]
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separate staging traffic from live database access",
+          "must": [
+            "No port 5432 egress or live DB security-group membership."
+          ]
+        }
+      }
+    },
+    "ScannerIngress": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Ref": "ScannerGroupId"
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 3310,
+        "ToPort": 3310,
+        "SourceSecurityGroupId": {
+          "Ref": "Group"
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Allow synthetic staging uploads to use the private antivirus service",
+          "must": [
+            "Source is only the staging task security group."
+          ]
+        }
+      }
+    },
+    "ExecutionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "StagingKeysOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "secretsmanager:GetSecretValue",
+                  "Resource": [
+                    {
+                      "Ref": "SigningSecret"
+                    },
+                    {
+                      "Ref": "AccessSecret"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Inject only staging secrets at task launch",
+          "must": [
+            "No live data-secret or documents access."
+          ]
+        }
+      }
+    },
+    "Api": {
+      "Type": "AWS::ECS::ExpressGatewayService",
+      "Properties": {
+        "Cluster": {
+          "Ref": "Cluster"
+        },
+        "ServiceName": "staging",
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "ExecutionRole",
+            "Arn"
+          ]
+        },
+        "InfrastructureRoleArn": {
+          "Ref": "InfrastructureRoleArn"
+        },
+        "Cpu": "256",
+        "Memory": "1024",
+        "HealthCheckPath": "/health",
+        "NetworkConfiguration": {
+          "Subnets": {
+            "Ref": "Subnets"
+          },
+          "SecurityGroups": [
+            {
+              "Ref": "Group"
+            }
+          ]
+        },
+        "ScalingTarget": {
+          "MinTaskCount": 1,
+          "MaxTaskCount": 1,
+          "AutoScalingMetric": "AVERAGE_CPU",
+          "AutoScalingTargetValue": 70
+        },
+        "PrimaryContainer": {
+          "Image": {
+            "Ref": "Image"
+          },
+          "ContainerPort": 8000,
+          "AwsLogsConfiguration": {
+            "LogGroup": {
+              "Ref": "Logs"
+            },
+            "LogStreamPrefix": "api"
+          },
+          "Environment": [
+            {
+              "Name": "ENVIRONMENT",
+              "Value": "staging"
+            },
+            {
+              "Name": "DEBUG",
+              "Value": "false"
+            },
+            {
+              "Name": "CAMPUSHUB_ISOLATED_STAGING",
+              "Value": "true"
+            },
+            {
+              "Name": "DATABASE_URL",
+              "Value": "sqlite:////tmp/campushub-stage/campushub.db"
+            },
+            {
+              "Name": "AWS_DATABASE_SECRET_ARN",
+              "Value": ""
+            },
+            {
+              "Name": "STORAGE_BACKEND",
+              "Value": "local"
+            },
+            {
+              "Name": "LOCAL_STORAGE_DIR",
+              "Value": "/tmp/campushub-stage/uploads"
+            },
+            {
+              "Name": "CAMPUSHUB_SEED_SYNTHETIC",
+              "Value": "1"
+            },
+            {
+              "Name": "CAMPUSHUB_SEED_SKIP_PRIVATE",
+              "Value": "1"
+            },
+            {
+              "Name": "DEMO_MODE",
+              "Value": "true"
+            },
+            {
+              "Name": "RUN_MIGRATIONS",
+              "Value": "false"
+            },
+            {
+              "Name": "SEED_ON_START",
+              "Value": "false"
+            },
+            {
+              "Name": "MALWARE_SCAN_MODE",
+              "Value": "clamav"
+            },
+            {
+              "Name": "CLAMAV_HOST",
+              "Value": "clamav.campushub.internal"
+            },
+            {
+              "Name": "MALWARE_SCAN_TIMEOUT_SECONDS",
+              "Value": "20"
+            }
+          ],
+          "Secrets": [
+            {
+              "Name": "SECRET_KEY",
+              "ValueFrom": {
+                "Ref": "SigningSecret"
+              }
+            },
+            {
+              "Name": "STAGING_ACCESS_KEY",
+              "ValueFrom": {
+                "Ref": "AccessSecret"
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Shared preview API with synthetic data and private gateway key",
+          "must": [
+            "Single task for SQLite; synthetic data resets on redeploy; no live task role or database credentials."
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApiEndpoint": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Api",
+          "Endpoint"
+        ]
+      }
+    },
+    "AccessSecretArn": {
+      "Value": {
+        "Ref": "AccessSecret"
+      }
+    },
+    "SecurityGroup": {
+      "Value": {
+        "Ref": "Group"
+      }
+    },
+    "ExecutionRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "ExecutionRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

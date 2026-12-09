@@ -3,7 +3,7 @@ import {
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, tokenStore } from "@/lib/api";
+import { api, ApiError, tokenStore } from "@/lib/api";
 import type {
   AuthResponse, CoordinationDomain, CurrentUser, Role,
 } from "@/types";
@@ -61,8 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       lastSessionRef.current = { userId: me.id, signedOut: false };
       setUser(me);
       setStatus("authenticated");
-    } catch {
-      tokenStore.clear();
+    } catch (error) {
+      // Navigation may interrupt this identity request. A network failure or
+      // temporary outage is not evidence that the server revoked the session.
+      // The API client still clears unrecoverable 401s after refresh fails.
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        tokenStore.clear();
+      }
       setUser(null);
       setStatus("anonymous");
     }

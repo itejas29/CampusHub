@@ -22,8 +22,10 @@ class S3Storage(StorageBackend):
     @cached_property
     def _client(self):  # pragma: no cover - requires AWS
         import boto3
+        from botocore.config import Config
 
-        kwargs = {"region_name": self.region}
+        kwargs = {"region_name": self.region, "config": Config(
+            connect_timeout=3, read_timeout=5, retries={"total_max_attempts": 2, "mode": "standard"})}
         # Prefer the instance/task IAM role; only fall back to static keys.
         if self._access_key and self._secret_key:
             kwargs |= {
@@ -48,5 +50,13 @@ class S3Storage(StorageBackend):
     def delete(self, key: str) -> None:  # pragma: no cover
         self._client.delete_object(Bucket=self.bucket, Key=key)
 
+    def scan_status(self, key: str) -> str | None:
+        from app.core.config import settings
+        tag_name = 'CampusHubMalwareScanStatus' if settings.MALWARE_SCAN_MODE == 's3scanner' else 'GuardDutyMalwareScanStatus'
+        tags = self._client.get_object_tagging(Bucket=self.bucket, Key=key).get("TagSet", [])
+        return next((t["Value"] for t in tags if t.get("Key") == tag_name), None)
+
     def open(self, key: str) -> bytes:  # pragma: no cover
+        from app.services.malware import assert_readable
+        assert_readable(self, key)
         return self._client.get_object(Bucket=self.bucket, Key=key)["Body"].read()

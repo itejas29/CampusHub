@@ -118,10 +118,10 @@ def test_any_other_database_failure_is_still_an_error():
 
 def test_postgres_connections_carry_the_statement_timeout():
     options = engine_options("postgresql+psycopg://u:p@h/db", statement_timeout_ms=1234)
-    assert options["connect_args"] == {"options": "-c statement_timeout=1234"}
+    assert options["connect_args"] == {"options": "-c statement_timeout=1234", "connect_timeout": 5}
     assert "connect_args" not in engine_options("sqlite:///x.db")
-    assert "connect_args" not in engine_options("postgresql+psycopg://u:p@h/db",
-                                                statement_timeout_ms=0)
+    assert engine_options("postgresql+psycopg://u:p@h/db",
+                          statement_timeout_ms=0)["connect_args"] == {"connect_timeout": 5}
 
 
 @needs_pg

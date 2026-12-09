@@ -18,6 +18,9 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    // Parser-inserted module preloads do not inherit hash-based CSP trust.
+    modulePreload: false,
+    assetsInlineLimit: 0,
     sourcemap: false,
     rollupOptions: {
       output: {

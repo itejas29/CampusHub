@@ -50,4 +50,5 @@ test-results/
 # Real student lists — personal data, never committed.
 backend/app/seed/private/
 *.pdf
-.env*
+
+.generated-security-headers.json

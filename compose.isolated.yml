@@ -1,0 +1,67 @@
+# Separate project/volumes: never attaches the old campushub or AWS database.
+# Default is local development; set unique CAMPUSHUB_STAGE_* values for a second stack.
+name: ${CAMPUSHUB_STAGE_PROJECT:-campushub-dev}
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: campushub_dev
+      POSTGRES_PASSWORD: campushub_dev_password
+      POSTGRES_DB: ${CAMPUSHUB_STAGE_DATABASE:-campushub_dev}
+    ports:
+      - "127.0.0.1:${CAMPUSHUB_STAGE_DATABASE_PORT:-15432}:5432"
+    volumes:
+      - isolated-database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campushub_dev -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  clamav:
+    image: clamav/clamav@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    platform: linux/amd64
+    volumes:
+      - scanner-signatures:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      start_period: 120s
+      retries: 20
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_DEV: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    environment:
+      MALWARE_SCAN_MODE: clamav
+      CLAMAV_HOST: clamav
+      DATABASE_URL: "postgresql+psycopg://campushub_dev:campushub_dev_password@postgres:5432/${CAMPUSHUB_STAGE_DATABASE:-campushub_dev}"
+      AWS_DATABASE_SECRET_ARN: ""
+      ENVIRONMENT: ${CAMPUSHUB_STAGE_ENVIRONMENT:-development}
+      DEBUG: "false"
+      SECRET_KEY: isolated-development-only-key-never-used-in-production
+      STORAGE_BACKEND: local
+      LOCAL_STORAGE_DIR: /app/uploads
+      DEMO_MODE: "true"
+      SEED_ON_START: "false"
+      RUN_MIGRATIONS: "false"
+      CAMPUSHUB_SEED_SYNTHETIC: "1"
+      CAMPUSHUB_SEED_SKIP_PRIVATE: "1"
+      BACKEND_CORS_ORIGINS: "http://localhost:${CAMPUSHUB_STAGE_FRONTEND_PORT:-5173},http://127.0.0.1:${CAMPUSHUB_STAGE_FRONTEND_PORT:-5173}"
+      DB_POOL_SIZE: "3"
+      DB_MAX_OVERFLOW: "3"
+    command: ["python", "-m", "ops.dev_bootstrap"]
+    ports:
+      - "127.0.0.1:${CAMPUSHUB_STAGE_API_PORT:-8000}:8000"
+    volumes:
+      - isolated-uploads:/app/uploads
+volumes:
+  isolated-database:
+  isolated-uploads:
+  scanner-signatures:

@@ -1,0 +1,32 @@
+{
+  "region": "ap-south-1",
+  "owner_contact": "Configured privately in the SNS subscription; technical owner @itejas29",
+  "topic": "campushub-operations",
+  "topic_encryption": "Customer-managed rotating KMS key with scoped CloudWatch service policy",
+  "function": "campushub-operations",
+  "source": "operations_probe.py",
+  "log_retention_days": 30,
+  "database": "campushub-live-postgres",
+  "automated_backup_retention_days": 1,
+  "scheduled_snapshots": {
+    "rule": "campushub-ops-daily-backup",
+    "schedule_utc": "cron(0 20 * * ? *)",
+    "retention_days": 7,
+    "prefix": "campushub-scheduled-",
+    "required_purpose_tag": "scheduled-backup",
+    "never_delete_newest_available": true
+  },
+  "availability_schedule": "rate(1 minute)",
+  "namespace": "CampusHub/Operations",
+  "alarms": {
+    "backend_frontend_availability": "2 failures in 3 one-minute periods; missing is breaching",
+    "monitor_heartbeat": "3 missing one-minute periods",
+    "database_cpu": "above 80 percent in 2 of 3 five-minute periods",
+    "database_storage": "below 2 GiB in 2 of 3 five-minute periods",
+    "database_memory": "below 128 MiB in 2 of 3 five-minute periods",
+    "database_connections": "above 60 in 2 of 3 five-minute periods",
+    "backup_age": "above 30 hours in 2 five-minute periods; missing is breaching",
+    "monitor_errors": "any Lambda error in five minutes"
+  },
+  "deployment_boundary": "Operational resources are independent of the application image deployment role; never grant CI account-wide administration."
+}
