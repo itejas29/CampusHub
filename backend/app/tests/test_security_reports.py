@@ -50,3 +50,15 @@ def test_deeply_nested_report_is_a_generic_validation_error(api):
     assert response.status_code == 422
     assert response.json()['error']['message'] == 'Invalid browser report.'
     assert 'RecursionError' not in response.text
+
+
+def test_nesting_limit_is_explicit_even_below_the_python_recursion_limit(api):
+    reports._hits.clear()
+    response = api.post('/api/v1/security/csp-report',content=b'['*64+b']'*64)
+    assert response.status_code == 422
+
+
+def test_brackets_inside_report_strings_are_not_structural_nesting(api):
+    reports._hits.clear()
+    assert api.post('/api/v1/security/csp-report',json={
+        'csp-report':{'script-sample':'['*1000,'effective-directive':'script-src'}}).status_code == 204

@@ -37,6 +37,20 @@
       "Type": "String",
       "Default": "https://campus-hub-orcin-nine.vercel.app",
       "AllowedPattern": "https://[^/]+"
+    },
+    "DocumentScannerRoleArn": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Independent document scanner role; configure after verifying the scanner stack."
+    },
+    "EnforceDocumentQuarantine": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "Enable after existing objects are scanned and the polling backend is deployed."
     }
   },
   "Conditions": {
@@ -46,6 +60,33 @@
           "Ref": "DeployApi"
         },
         "true"
+      ]
+    },
+    "HasDocumentScanner": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "DocumentScannerRoleArn"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "QuarantineDocuments": {
+      "Fn::And": [
+        {
+          "Condition": "HasDocumentScanner"
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "EnforceDocumentQuarantine"
+            },
+            "true"
+          ]
+        }
       ]
     }
   },
@@ -394,7 +435,46 @@
                   "aws:SecureTransport": "false"
                 }
               }
+            },
+            {
+              "Fn::If": [
+                "QuarantineDocuments",
+                {
+                  "Sid": "DenyUnclearedObjectReads",
+                  "Effect": "Deny",
+                  "Principal": "*",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:GetObjectVersion"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${Documents.Arn}/*"
+                  },
+                  "Condition": {
+                    "StringNotEquals": {
+                      "s3:ExistingObjectTag/CampusHubMalwareScanStatus": "NO_THREATS_FOUND"
+                    },
+                    "ArnNotEquals": {
+                      "aws:PrincipalArn": {
+                        "Ref": "DocumentScannerRoleArn"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
             }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Private TLS-only storage with optional independently attested read enforcement",
+          "must": [
+            "Never grant public object access.",
+            "Enable quarantine only after rescan verification and backend rollout."
           ]
         }
       }
@@ -691,7 +771,8 @@
         "com.aws.cloudformation.Context": {
           "why": "runtime only accesses its documents and application secret",
           "must": [
-            "no owner credentials or artifact access"
+            "no owner credentials or artifact access",
+            "Only the independent worker may write malware scan-result tags."
           ]
         }
       },
@@ -744,6 +825,13 @@
                       "DataKey",
                       "Arn"
                     ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObjectTagging",
+                  "Resource": {
+                    "Fn::Sub": "${Documents.Arn}/*"
                   }
                 }
               ]
@@ -1290,6 +1378,16 @@
             {
               "Name": "FORWARDED_ALLOW_IPS",
               "Value": "10.42.0.0/16"
+            },
+            {
+              "Name": "MALWARE_SCAN_MODE",
+              "Value": {
+                "Fn::If": [
+                  "HasDocumentScanner",
+                  "s3scanner",
+                  "disabled"
+                ]
+              }
             }
           ],
           "Secrets": [

@@ -27,6 +27,20 @@ else
   aws ecr describe-images --region "$region" --repository-name "${repository#*/}" --image-ids "imageTag=$tag" --query 'imageDetails[0].imageDigest' --output text >/dev/null
 fi
 
+# A synthetic staging rollout must succeed before touching the live database.
+# It uses separate secrets/storage and has no live data role. The caller can
+# update only its pre-provisioned stack; CI cannot create or administer roles.
+if [ "$stack" = 'campushub-live' ]; then
+  stage_stack='campushub-staging'
+  stage_parameters="$(aws cloudformation describe-stacks --region "$region" --stack-name "$stage_stack" --query 'Stacks[0].Parameters' --output json | python3 -c 'import json,sys; print(json.dumps([{"ParameterKey":p["ParameterKey"],**({"ParameterValue":sys.argv[1]} if p["ParameterKey"]=="Image" else {"UsePreviousValue":True})} for p in json.load(sys.stdin)]))' "$repository:$tag")"
+  aws cloudformation update-stack --region "$region" --stack-name "$stage_stack" --use-previous-template --no-disable-rollback --capabilities CAPABILITY_IAM --parameters "$stage_parameters"
+  aws cloudformation wait stack-update-complete --region "$region" --stack-name "$stage_stack"
+  stage_endpoint="$(aws cloudformation describe-stacks --region "$region" --stack-name "$stage_stack" --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue | [0]" --output text)"
+  curl --fail --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 20 "$stage_endpoint/ready"
+  stage_gate="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 20 "$stage_endpoint/api/v1/auth/config")"
+  test "$stage_gate" = '403' || { echo 'Staging access isolation check failed; production was not changed.' >&2; exit 1; }
+fi
+
 # New code runs migrations separately. Live uses the owner migration role;
 # demo uses its own database role, which has no access to the live database.
 task="$(aws ecs describe-task-definition --region "$region" --task-definition "$(output MigrationTaskDefinition)" --query taskDefinition --output json)"

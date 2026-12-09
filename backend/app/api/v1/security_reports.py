@@ -58,6 +58,17 @@ async def csp_report(request: Request) -> Response:
         payload = json.loads(data)
     except (ValueError, UnicodeDecodeError, RecursionError) as exc:
         raise ValidationError('Invalid browser report.') from exc
+    # CPython JSON recursion limits vary by build. Bound semantic nesting
+    # explicitly instead of relying on the parser to reject deep payloads.
+    pending = [(payload, 0)]
+    while pending:
+        value, depth = pending.pop()
+        if depth > 32:
+            raise ValidationError('Invalid browser report.')
+        if isinstance(value, dict):
+            pending.extend((child, depth + 1) for child in value.values())
+        elif isinstance(value, list):
+            pending.extend((child, depth + 1) for child in value)
     rows = payload[:10] if isinstance(payload, list) else [payload]
     for row in rows:
         if not isinstance(row, dict):

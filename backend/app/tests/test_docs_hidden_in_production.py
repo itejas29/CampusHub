@@ -13,22 +13,24 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 PROBE = """
 import json
+import os
 from fastapi.testclient import TestClient
 from app.main import app
 client = TestClient(app)
-print(json.dumps({p: client.get(p).status_code
+headers = {"x-campushub-staging-key": os.environ["STAGING_ACCESS_KEY"]} if os.environ.get("DOCS_PROBE_AUTHENTICATED") == "1" else {}
+print(json.dumps({p: client.get(p, headers=headers).status_code
                   for p in ("/docs", "/redoc", "/openapi.json")}))
 """
 
 
-def _statuses(environment: str) -> dict[str, int]:
+def _statuses(environment: str, authenticated=False) -> dict[str, int]:
     backend = Path(__file__).resolve().parents[2]
     env = {**os.environ, "ENVIRONMENT": environment, "DEBUG": "false",
            "SECRET_KEY": secrets.token_urlsafe(48),
+           "STAGING_ACCESS_KEY": secrets.token_urlsafe(48),
+           "DOCS_PROBE_AUTHENTICATED": "1" if authenticated else "0",
            "DATABASE_URL": "sqlite:///./docs-probe.db"}
     env.pop("CAMPUSHUB_TEST_DATABASE_URL", None)
     done = subprocess.run([sys.executable, "-c", PROBE], cwd=backend, env=env,
@@ -41,6 +43,10 @@ def test_production_serves_no_api_docs():
     assert _statuses("production") == {"/docs": 404, "/redoc": 404, "/openapi.json": 404}
 
 
-@pytest.mark.parametrize("environment", ["development", "staging"])
-def test_other_environments_keep_them(environment):
-    assert _statuses(environment) == {"/docs": 200, "/redoc": 200, "/openapi.json": 200}
+def test_development_keeps_api_docs():
+    assert _statuses("development") == {"/docs": 200, "/redoc": 200, "/openapi.json": 200}
+
+
+def test_staging_docs_require_the_private_access_key():
+    assert _statuses("staging") == {"/docs": 403, "/redoc": 403, "/openapi.json": 403}
+    assert _statuses("staging", authenticated=True) == {"/docs": 200, "/redoc": 200, "/openapi.json": 200}
