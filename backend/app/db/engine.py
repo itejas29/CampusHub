@@ -16,8 +16,10 @@ def make_engine(**kwargs):
         @event.listens_for(engine, "do_connect")
         def credentials(dialect, conn_rec, cargs, cparams):
             import boto3
+            from botocore.config import Config
 
-            response = boto3.client("secretsmanager", region_name=settings.AWS_REGION).get_secret_value(
+            response = boto3.client("secretsmanager", region_name=settings.AWS_REGION,
+                config=Config(connect_timeout=3, read_timeout=5, retries={"mode": "standard", "total_max_attempts": 2})).get_secret_value(
                 SecretId=settings.AWS_DATABASE_SECRET_ARN
             )
             secret = json.loads(response["SecretString"])

@@ -9,7 +9,6 @@ fine answer; a 500 means a screen that breaks the day a module is new.
 from __future__ import annotations
 
 import pytest
-from fastapi.routing import APIRoute
 
 from app.main import app
 
@@ -21,11 +20,12 @@ SKIP = {
 
 
 def _list_routes():
-    for route in app.routes:
-        if (isinstance(route, APIRoute) and "GET" in route.methods
-                and "{" not in route.path and route.path.startswith("/api/v1")
-                and route.path not in SKIP):
-            yield route.path
+    # OpenAPI expands nested API routers in current FastAPI releases; the
+    # top-level app.routes collection no longer contains every leaf route.
+    for path, operations in app.openapi()['paths'].items():
+        if ('get' in operations and '{' not in path
+                and path.startswith('/api/v1') and path not in SKIP):
+            yield path
 
 
 ROUTES = sorted(set(_list_routes()))

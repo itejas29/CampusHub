@@ -90,12 +90,12 @@ export default {
       },
       fontFamily: {
         // Family names containing a digit MUST stay quoted — an unquoted
-        // `Source Sans 3` is invalid CSS and the browser drops the whole
+        // `Source Sans 3 Variable` is invalid CSS and the browser drops the whole
         // font-family declaration (falling back to Times).
-        sans: ['"Source Sans 3"', "ui-sans-serif", "system-ui", "sans-serif"],
-        heading: ["Lexend", '"Source Sans 3"', "ui-sans-serif", "sans-serif"],
-        display: ["Lexend", '"Source Sans 3"', "ui-sans-serif", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: ['"Source Sans 3 Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
+        heading: ["Lexend Variable", '"Source Sans 3 Variable"', "ui-sans-serif", "sans-serif"],
+        display: ["Lexend Variable", '"Source Sans 3 Variable"', "ui-sans-serif", "sans-serif"],
+        mono: ['"JetBrains Mono Variable"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       fontSize: {
         // Dense dashboard scale — nothing below 12px.

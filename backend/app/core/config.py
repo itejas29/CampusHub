@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["development", "staging", "production"] = "development"
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
+    STAGING_ACCESS_KEY: str = ""
 
     # --- database -----------------------------------------------------------
     POSTGRES_USER: str = "campushub"
@@ -73,6 +74,10 @@ class Settings(BaseSettings):
     LOCAL_STORAGE_DIR: str = "./uploads"
     LOCAL_STORAGE_PUBLIC_URL: str = "/media"
     MAX_UPLOAD_SIZE_MB: int = 15
+    MALWARE_SCAN_MODE: Literal["disabled", "clamav", "guardduty", "s3scanner"] = "disabled"
+    MALWARE_SCAN_TIMEOUT_SECONDS: int = 20
+    CLAMAV_HOST: str = "clamav"
+    CLAMAV_PORT: int = 3310
 
     AWS_REGION: str = "ap-south-1"
     S3_BUCKET_NAME: str = ""

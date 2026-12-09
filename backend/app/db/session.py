@@ -17,8 +17,10 @@ def engine_options(url: str, *, statement_timeout_ms: int | None = None) -> dict
                      "pool_timeout": settings.DB_POOL_TIMEOUT_S, "echo": False}
     timeout = (settings.DB_STATEMENT_TIMEOUT_MS if statement_timeout_ms is None
                else statement_timeout_ms)
-    if url.startswith("postgresql") and timeout:
-        options["connect_args"] = {"options": f"-c statement_timeout={int(timeout)}"}
+    if url.startswith("postgresql"):
+        options["connect_args"] = {"connect_timeout": 5}
+        if timeout:
+            options["connect_args"]["options"] = f"-c statement_timeout={int(timeout)}"
     return options
 
 

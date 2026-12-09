@@ -20,7 +20,7 @@ from app.schemas.identity import (
     FacultyOut, FacultyUpdate, ProfileUpdate, SemesterOut, StudentCreate, StudentDetail,
     StudentOut, StudentUpdate, TemporaryPassword,
 )
-from app.services import accounts, audit, scope
+from app.services import accounts, audit, scope, student_access
 from app.services.serializers import faculty_out, student_out
 
 def _assert_manages_department(db, user: User, department_id: int | None) -> None:
@@ -64,9 +64,10 @@ def list_students(
     program_id: int | None = None, semester: int | None = None,
     status: StudentStatus | None = None, division: str | None = None,
     page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=200),
-    _: User = Depends(require_permission(P["STUDENT_READ"])),
+    viewer: User = Depends(require_permission(P["STUDENT_READ"])),
 ) -> Page[StudentOut]:
-    stmt = select(Student).join(User, User.id == Student.user_id)
+    stmt = select(Student).join(User, User.id == Student.user_id).where(
+        student_access.directory_filter(db, viewer))
     if q:
         pattern = f"%{q.strip()}%"
         stmt = stmt.where(or_(User.full_name.ilike(pattern),
@@ -94,11 +95,13 @@ def list_students(
 
 @students_router.get("/{student_id}", response_model=StudentDetail)
 def get_student(student_id: int, db: DbSession,
-                _: User = Depends(require_permission(P["STUDENT_READ"]))
+                viewer: User = Depends(require_permission(P["STUDENT_READ"]))
                 ) -> StudentDetail:
     student = db.get(Student, student_id)
     if student is None:
         raise NotFoundError("Student not found.")
+    if "personal" not in student_access.visibility(db, viewer, student):
+        raise PermissionDeniedError("You are not authorised to read this student record.")
     assignment = db.scalar(select(MentorAssignment).where(
         MentorAssignment.student_id == student.id, MentorAssignment.is_active.is_(True)
     ))

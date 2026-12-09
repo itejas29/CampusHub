@@ -89,18 +89,18 @@ export function LoginPage() {
           >
             <p className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5 text-electric" aria-hidden />
-              One portal for every academic workflow
+              Your department’s academic workspace
             </p>
             <h1 className="mt-4 font-heading text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">
               Pandit Deendayal Energy University
             </h1>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/75">
-              Elective registration, NPTEL credit transfer, CSSI and internship evaluation,
+              NPTEL credit transfer, minor specialisation, CSSI and internship evaluation,
               mentoring and campus life — for students, faculty and administration.
             </p>
             <ul className="mt-6 grid max-w-lg grid-cols-2 gap-2.5">
               {[
-                [BookOpen, "Electives & minors"],
+                [BookOpen, "NPTEL & minors"],
                 [Briefcase, "Internships & CSSI"],
                 [Users, "Mentor–mentee"],
                 [ShieldCheck, "Every action audited"],

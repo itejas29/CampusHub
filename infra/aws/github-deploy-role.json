@@ -106,7 +106,8 @@
                   ],
                   "Resource": [
                     "arn:aws:cloudformation:ap-south-1:467894634190:stack/campushub-live/*",
-                    "arn:aws:cloudformation:ap-south-1:467894634190:stack/campushub-demo/*"
+                    "arn:aws:cloudformation:ap-south-1:467894634190:stack/campushub-demo/*",
+                    "arn:aws:cloudformation:ap-south-1:467894634190:stack/campushub-staging/*"
                   ]
                 },
                 {
@@ -127,7 +128,8 @@
                     "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-migration:*",
                     "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-backend:*",
                     "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-demo-seed:*",
-                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-demo:*"
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-demo:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-staging:*"
                   ]
                 },
                 {
@@ -179,7 +181,8 @@
                   ],
                   "Resource": [
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
-                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo"
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/staging"
                   ]
                 },
                 {
@@ -207,7 +210,9 @@
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo",
                     "arn:aws:ecs:ap-south-1:467894634190:gateway/*",
-                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-demo:*"
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-demo:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:task-definition/campushub-live-staging:*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/staging"
                   ]
                 },
                 {
@@ -223,7 +228,8 @@
                     "arn:aws:iam::467894634190:role/campushub-live-MigrationExecutionRole-5D46BqgSE4Gt",
                     "arn:aws:iam::467894634190:role/campushub-live-MigrationRole-2JjnGJ2c0YOM",
                     "arn:aws:iam::467894634190:role/campushub-demo-TaskRole-gwBSo9JSLQZ5",
-                    "arn:aws:iam::467894634190:role/campushub-demo-ExecutionRole-Ntxz7k6jbSQZ"
+                    "arn:aws:iam::467894634190:role/campushub-demo-ExecutionRole-Ntxz7k6jbSQZ",
+                    "arn:aws:iam::467894634190:role/campushub-staging-ExecutionRole-BpghkTRlqu3q"
                   ],
                   "Condition": {
                     "StringEquals": {
@@ -250,7 +256,8 @@
                     "arn:aws:iam::467894634190:role/campushub-live-MigrationExecutionRole-5D46BqgSE4Gt",
                     "arn:aws:iam::467894634190:role/campushub-live-MigrationRole-2JjnGJ2c0YOM",
                     "arn:aws:iam::467894634190:role/campushub-demo-TaskRole-gwBSo9JSLQZ5",
-                    "arn:aws:iam::467894634190:role/campushub-demo-ExecutionRole-Ntxz7k6jbSQZ"
+                    "arn:aws:iam::467894634190:role/campushub-demo-ExecutionRole-Ntxz7k6jbSQZ",
+                    "arn:aws:iam::467894634190:role/campushub-staging-ExecutionRole-BpghkTRlqu3q"
                   ]
                 },
                 {
@@ -296,7 +303,10 @@
                     "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/backend/*",
                     "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/demo/*",
                     "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/backend",
-                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo"
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/demo",
+                    "arn:aws:ecs:ap-south-1:467894634190:service-deployment/campushub-live/staging/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service-revision/campushub-live/staging/*",
+                    "arn:aws:ecs:ap-south-1:467894634190:service/campushub-live/staging"
                   ]
                 },
                 {
@@ -338,7 +348,14 @@
             ]
           }
         },
-        "Reason": "CreateGateway and AssociateGatewayWithCluster are confirmed by the current AWS Service Authorization Reference; cfn-lint 1.45 does not include them yet."
+        "Reason": "CreateGateway and AssociateGatewayWithCluster are confirmed by the current AWS Service Authorization Reference; cfn-lint 1.45 does not include them yet.",
+        "com.aws.cloudformation.Context": {
+          "why": "Deploy reviewed master builds to existing live and synthetic staging services",
+          "must": [
+            "OIDC trust remains pinned to immutable repository identity and master.",
+            "No IAM policy writes or live database-secret access for CI."
+          ]
+        }
       }
     }
   },
@@ -350,6 +367,11 @@
           "Arn"
         ]
       }
+    }
+  },
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
     }
   }
 }

@@ -8,6 +8,7 @@ from anything the user supplied.
 """
 from __future__ import annotations
 
+import logging
 import hashlib
 import hmac
 import re
@@ -157,7 +158,21 @@ async def save_upload(
 
     folder = _CATEGORY_FOLDER.get(category, "misc")
     key = f"{folder}/{uuid.uuid4().hex}{_safe_extension(upload.filename or '')}"
-    stored = get_storage().save(data, key=key, content_type=content_type)
+    from app.services import malware
+    from fastapi.concurrency import run_in_threadpool
+    await malware.before_store(data)
+    storage = get_storage()
+    stored = await run_in_threadpool(storage.save, data, key=key, content_type=content_type)
+    try:
+        await malware.after_store(storage, key)
+    except Exception:
+        # No database record points at a rejected/unchecked object. A failure
+        # to clean up does not make it readable: S3 downloads enforce scan tags.
+        try:
+            await run_in_threadpool(storage.delete, key)
+        except Exception:
+            logging.getLogger(__name__).error("quarantined_upload_cleanup_failed")
+        raise
 
     record = StoredFile(
         filename=PurePosixPath(key).name,

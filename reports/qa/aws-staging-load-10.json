@@ -1,0 +1,86 @@
+{
+  "environment": "isolated-AWS-staging-synthetic-SQLite",
+  "users": 10,
+  "start_utc": "2026-12-09T05:39:32.499745+00:00",
+  "end_utc": "2026-12-09T05:39:56.612148+00:00",
+  "elapsed_s": 23.96,
+  "maximum_active_users": 10,
+  "maximum_in_flight_requests": 8,
+  "think_s": 1.0,
+  "ramp_s": 3,
+  "endpoints": {
+    "login": {
+      "count": 10,
+      "p50_ms": 1213.13,
+      "p95_ms": 1278.53,
+      "p99_ms": 1278.53,
+      "statuses": {
+        "200": 10
+      }
+    },
+    "announcements": {
+      "count": 44,
+      "p50_ms": 40.12,
+      "p95_ms": 198.69,
+      "p99_ms": 313.37,
+      "statuses": {
+        "200": 44
+      }
+    },
+    "notification_write": {
+      "count": 11,
+      "p50_ms": 36.75,
+      "p95_ms": 299.73,
+      "p99_ms": 299.73,
+      "statuses": {
+        "200": 11
+      }
+    },
+    "notifications": {
+      "count": 39,
+      "p50_ms": 31.61,
+      "p95_ms": 171.71,
+      "p99_ms": 202.83,
+      "statuses": {
+        "200": 39
+      }
+    },
+    "internships": {
+      "count": 47,
+      "p50_ms": 89.11,
+      "p95_ms": 534.6,
+      "p99_ms": 704.41,
+      "statuses": {
+        "200": 47
+      }
+    },
+    "dashboard": {
+      "count": 44,
+      "p50_ms": 207.75,
+      "p95_ms": 1302.3,
+      "p99_ms": 2103.34,
+      "statuses": {
+        "200": 44
+      }
+    },
+    "recovery_readiness": {
+      "count": 1,
+      "p50_ms": 28.79,
+      "p95_ms": 28.79,
+      "p99_ms": 28.79,
+      "statuses": {
+        "200": 1
+      }
+    },
+    "recovery_dashboard": {
+      "count": 1,
+      "p50_ms": 119.34,
+      "p95_ms": 119.34,
+      "p99_ms": 119.34,
+      "statuses": {
+        "200": 1
+      }
+    }
+  },
+  "capacity_scope": "Quarter-vCPU synthetic staging only; not a production PostgreSQL capacity guarantee."
+}

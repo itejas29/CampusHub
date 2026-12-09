@@ -32,7 +32,7 @@ jobs:
       - name: Install backend test dependencies
         run: python -m pip install -r backend/requirements-dev.txt
       - name: Test deployment task preparation
-        run: python infra/aws/test_prepare_migration.py
+        run: python -m unittest discover -s infra/aws -p 'test_*.py'
       - name: Test backend and isolated sample seed
         working-directory: backend
         run: python -m pytest app/tests -q

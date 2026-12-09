@@ -1,7 +1,7 @@
-fastapi==0.120.4
-# Pinned: FastAPI allows any 0.40-0.49 and pip keeps an old one; 0.49.x fixes
-# the multipart and Range-header denial-of-service advisories (QA Phase G).
-starlette==0.49.3
+fastapi==0.165.2
+# Keep the compatible framework and patched ASGI runtime pinned together.
+# CI verifies compatibility and permission regressions for these upgrades.
+starlette==1.10.0
 uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
 alembic==1.14.0

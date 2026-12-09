@@ -21,7 +21,7 @@ def production(**overrides):
     values = dict(ENVIRONMENT="production", DEBUG=False, SECRET_KEY=SECRET, DATABASE_URL=DB,
                   BACKEND_CORS_ORIGINS="https://campushub.example.edu",
                   STORAGE_BACKEND="s3", S3_BUCKET_NAME="docs", S3_PUBLIC_BASE_URL="",
-                  DEMO_MODE=False)
+                  DEMO_MODE=False, MALWARE_SCAN_MODE="guardduty")
     values.update(overrides)
     return Settings(**values)
 
@@ -80,3 +80,7 @@ def test_the_connection_budget_counts_every_worker():
     (reason,) = [r for level, name, r in check(production(DB_POOL_SIZE=10, DB_MAX_OVERFLOW=10),
                                                {"WEB_CONCURRENCY": "4"}) if name == "DB pool"]
     assert "4 worker(s) x 20 = 80" in reason
+
+
+def test_disabled_malware_scanning_fails_readiness():
+    assert levels(production(MALWARE_SCAN_MODE="disabled"))["MALWARE_SCAN_MODE"] == FAIL

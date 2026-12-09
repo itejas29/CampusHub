@@ -2,6 +2,10 @@
 # Applies migrations (and optionally seeds) before the API starts.
 set -euo pipefail
 
+if [ "${CAMPUSHUB_ISOLATED_STAGING:-false}" = 'true' ]; then
+  exec python -m ops.stage_bootstrap
+fi
+
 echo "==> Waiting for PostgreSQL"
 python - <<'PY'
 import os, socket, sys, time

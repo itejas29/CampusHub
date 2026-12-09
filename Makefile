@@ -46,5 +46,12 @@ test: ## Run the backend test suite
 faculty-refresh: ## Apply faculty portfolios and retire sample faculty without deleting records
 	$(COMPOSE) exec backend python -m ops.refresh_faculty --retire-samples
 
-live-ui: ## Run localhost against the live API (edits affect live data)
-	cd frontend && npm run dev:live
+live-ui: ## Retired: use the live website; localhost is isolated
+	@echo "Live API development is disabled. Use make dev-up and npm run dev."
+	@exit 1
+
+dev-up: ## Start the isolated development API and database
+	$(COMPOSE) -f compose.isolated.yml up -d --build
+
+dev-down: ## Stop isolated development without deleting records
+	$(COMPOSE) -f compose.isolated.yml down

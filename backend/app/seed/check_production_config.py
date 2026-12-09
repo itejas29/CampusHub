@@ -3,7 +3,7 @@
     python -m app.seed.check_production_config               # the demo deployment
     python -m app.seed.check_production_config --real-users  # before real students
 
-Run it where the deployment runs (e.g. a Railway shell). Each line says PASS,
+Run it in the AWS maintenance task with the deployment settings. Each line says PASS,
 WARN or FAIL and why; no setting's value is ever printed, so the output can be
 pasted into a ticket. Exits 1 if anything FAILs. It reads settings only: it
 connects to nothing and changes nothing.
@@ -79,6 +79,10 @@ def check(settings, env: dict[str, str], *, real_users: bool = False) -> list[tu
     else:
         add(WARN, "STORAGE_BACKEND",
             "local: uploads live on the server's own disk — lost on redeploy unless it is a volume")
+
+    scan_mode = getattr(settings, "MALWARE_SCAN_MODE", "disabled")
+    add(FAIL if scan_mode == "disabled" else PASS, "MALWARE_SCAN_MODE",
+        "disabled: uploads are not malware-scanned" if scan_mode == "disabled" else "enabled; scanner health must also be verified")
 
     url = settings.sqlalchemy_url
     add(PASS if url.startswith("postgresql") else FAIL, "DATABASE_URL",
