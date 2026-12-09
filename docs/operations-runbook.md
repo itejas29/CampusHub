@@ -6,7 +6,7 @@ Use `make dev-up` for the isolated PostgreSQL 18 and malware-scanner stack, then
 
 For a second local staging environment, set `CAMPUSHUB_STAGE_PROJECT=campushub-stage`, `CAMPUSHUB_STAGE_DATABASE=campushub_stage`, `CAMPUSHUB_STAGE_DATABASE_PORT=15433`, `CAMPUSHUB_STAGE_API_PORT=8001`, `CAMPUSHUB_STAGE_FRONTEND_PORT=5174`, and `CAMPUSHUB_STAGE_ENVIRONMENT=staging` before starting `compose.isolated.yml`. Start its frontend with `CAMPUSHUB_DEV_API_URL=http://127.0.0.1:8001 npm run dev -- --port 5174`.
 
-Never put a live database URL, live AWS database-secret ARN or live storage credentials in these stacks. Normal development ignores old production frontend API variables. Vercel previews return an unavailable API response until a separate HTTPS staging API is configured; they must never fall back to the live API. Local capacity measurements are not AWS capacity guarantees.
+Never put a live database URL, live AWS database-secret ARN or live storage credentials in these stacks. Normal development ignores old production frontend API variables. Vercel previews use the protected synthetic AWS staging API through the server-side proxy. A missing staging configuration returns an unavailable response; previews must never fall back to the live API. Local capacity measurements are not AWS capacity guarantees.
 
 ## Incident and rollback
 
@@ -17,7 +17,7 @@ Never put a live database URL, live AWS database-secret ARN or live storage cred
 
 ## Backup and restore rehearsal
 
-Live RDS is currently configured with one-day automated backup retention under the account plan. Additional snapshot automation, backup-age alarms and a restore drill must be activated and verified in AWS before claiming recovery readiness. S3 versioning alone is not a verified document recovery process.
+Live RDS is currently configured with one-day automated backup retention under the account plan. Daily manual snapshots with seven-day retention, backup-age alarms and a private restore drill were verified on 9 December 2026. The schedule is 20:00 UTC (01:30 IST the following day). The restore checked aggregate relationships and sampled document checksums; repeat the rehearsal after material storage changes. S3 versioning alone is not a verified document recovery process.
 
 For every rehearsal:
 
@@ -31,7 +31,7 @@ For every rehearsal:
 
 Local isolated development scans uploads through ClamAV before storing bytes. The image requires amd64 emulation on Apple silicon; wait for scanner health and allow signature updates.
 
-AWS uses the separate `campushub-document-scanner` stack: a private ClamAV daemon, an encrypted S3-event queue, and an independent version-aware worker. The queue consumer runs at most two workers without reserving Lambda concurrency. Only the worker can write `CampusHubMalwareScanStatus` tags. It cannot access the application database or secrets, and the daemon has no task IAM role.
+AWS uses the separate `campushub-document-scanner` stack: a private ClamAV daemon, an encrypted S3-event queue, and an independent version-aware worker. The queue consumer processes one message at a time per invocation, with a zero-second batching window and at most two concurrent workers. A nonzero window can buffer low-traffic messages for up to 20 seconds, exhausting the application scan deadline; do not reintroduce batching without an end-to-end latency test. No Lambda concurrency is reserved. Only the worker can write `CampusHubMalwareScanStatus` tags. It cannot access the application database or secrets, and the daemon has no task IAM role.
 
 Before activation, scan every existing current object and check successful result tags. Never mark content clean manually. Keep document keys and version history. Configure the live bucket's notification to the scan queue, preserving unrelated notifications. Enable `MALWARE_SCAN_MODE=s3scanner`, grant the application read-only tag access, and enforce a bucket-policy deny on `GetObject`/`GetObjectVersion` unless the exact version is marked `NO_THREATS_FOUND`; exempt only the trusted worker role. The application role must not gain tagging rights.
 
@@ -39,13 +39,17 @@ Test a clean file, a harmless standard EICAR test document in isolated staging, 
 
 The upload request waits a bounded time for a verdict. A slow or unavailable scanner returns a retryable error and removes the unaccepted object instead of storing a pending document record. Monitor this under realistic document sizes before setting a college service target.
 
+On 9 December 2026, all 859 pre-existing current objects were independently verified clean before bucket quarantine was enabled. A clean object was readable and an EICAR test object was denied by the full bucket policy. Both test versions were removed. Live HoD upload/download subsequently passed with a 1.09-second upload after removing queue batching.
+
 ## Alert verification
 
-Send operational alerts to the private owner contact configured in AWS. The owner must confirm any SNS email subscription. Test delivery using an isolated alarm state or a staging probe failure; do not deliberately stop the live database. Confirm receipt and recovery notification, record the time and verify escalation to the backup engineer. Monitor availability, probe failure, request errors/latency, database storage/connections and backup age. Configuration without a confirmed delivery test is not a working alert system.
+Send operational alerts to the private owner contact configured in AWS. The owner must confirm any SNS email subscription. Test delivery using an isolated alarm state or a staging probe failure; do not deliberately stop the live database. Confirm receipt and recovery notification, record the time and verify escalation to the backup engineer. Monitor availability, probe failure, request errors/latency, database storage/connections and backup age. Configuration without a confirmed delivery test is not a working alert system. Controlled ALARM and recovery email delivery was verified on 9 December 2026. The backend availability probe now checks `/ready`, including database reachability.
+
+Application log filters extract HTTP 5xx counts and API duration from privacy-preserving JSON request metrics. Alert at three or more 5xx responses within five minutes, or API p95 of at least 3,000 ms in two of three five-minute periods. Percentile alarms ignore insufficient samples, and both treat missing data as non-breaching; the independent availability/heartbeat alarms cover missing probes. Thresholds are operational defaults, not a contractual service target.
 
 ## Change control
 
-The intended live branch is `master`. Require a pull request, an approving teammate review, current passing CI/release checks and resolved conversations; disable force pushes and deletion, including for administrators. Protect the branch after the hardening change is reviewed and released so that the owner cannot bypass the same checks. GitHub protection and AWS activation are separate tasks; confirm their actual remote state before reporting completion.
+The live branch is `master`. Its active protection requires one approving review, approval after the latest push, current `release-gate` and `CampusHub tests` checks, and resolved conversations. Administrators are included; force pushes and deletion are disabled. Future changes use pull requests, then automatically deploy after merge. Do not disable these gates to merge a follow-up fix. GitHub protection and AWS activation are separate controls; confirm their actual remote state before reporting completion.
 
 ## Staging limitations
 
