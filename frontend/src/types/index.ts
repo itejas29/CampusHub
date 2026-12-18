@@ -5,6 +5,7 @@ export type Role =
   | "INTERNSHIP_COORDINATOR" | "CLUB_ADMIN" | "HOD" | "SUPER_ADMIN";
 
 export interface StudentContext {
+  status?: "ACTIVE" | "GRADUATED" | "INACTIVE" | "SUSPENDED" | "WITHDRAWN";
   id: number; roll_number: string; program_id: number; program_name: string | null;
   department_id: number; department_code: string | null; current_semester: number;
   division: string | null; group_code?: string | null; batch: string | null; cpi: number | null;

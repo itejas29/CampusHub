@@ -27,7 +27,7 @@ export function SidebarContent({
 }) {
   const { user, can, mentorsProgram, coordinates, signOut } = useAuth();
   const sections = visibleSections(user?.roles ?? [], can, mentorsProgram, coordinates,
-                                   user?.student?.visible_sections ?? null);
+                                   user?.student?.visible_sections ?? null, user?.student?.status);
   // One shared layoutId per sidebar instance, so the desktop rail and the
   // mobile drawer never try to animate one indicator between them.
   const indicatorId = useId();

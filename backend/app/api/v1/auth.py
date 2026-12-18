@@ -98,6 +98,7 @@ def build_current_user(db, user: User) -> CurrentUserOut:
     student = db.scalar(select(Student).where(Student.user_id == user.id))
     if student:
         student_ctx = StudentContext(
+            status=student.status.value,
             visible_sections=_student_visible_sections(db, student),
             id=student.id, roll_number=student.roll_number,
             program_id=student.program_id,

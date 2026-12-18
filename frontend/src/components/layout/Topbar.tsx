@@ -26,7 +26,7 @@ function GlobalSearch() {
 
   const destinations = useMemo(
     () => visibleSections(user?.roles ?? [], can, mentorsProgram, coordinates,
-                          user?.student?.visible_sections ?? null)
+                          user?.student?.visible_sections ?? null, user?.student?.status)
       .flatMap((s) => s.items),
     [user, can, mentorsProgram, coordinates],
   );

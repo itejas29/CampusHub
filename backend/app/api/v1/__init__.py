@@ -1,6 +1,7 @@
 """API v1 router assembly."""
 from fastapi import APIRouter
 from app.api.v1 import security_reports
+from app.api.v1 import alumni, concerns
 
 from app.api.v1 import (achievements, admin, announcements, auth, calendar, chatbot, clubs,
     courses, curriculum, dashboard, directory, electives, events, faculty_scores, files, internships,
@@ -8,6 +9,8 @@ from app.api.v1 import (achievements, admin, announcements, auth, calendar, chat
 )
 
 api_router = APIRouter()
+api_router.include_router(alumni.router)
+api_router.include_router(concerns.router)
 api_router.include_router(security_reports.router)
 
 api_router.include_router(auth.router)
