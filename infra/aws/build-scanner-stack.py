@@ -98,8 +98,10 @@ def build():
         'Environment':{'Variables':{'DOCUMENTS_BUCKET':R('DocumentsBucket'),'CLAMAV_HOST':'clamav.campushub.internal'}},
         'Code':{'ZipFile':Path(__file__).with_name('scanner_worker.py').read_text()}},
         'Version-aware S3 scan event consumer',['No clean tag on failure; concurrency bounded; no public function URL.'],DependsOn='S3Endpoint')
+    # A nonzero SQS batch window can buffer low-traffic uploads for 20 seconds,
+    # exhausting the API's fail-closed scan deadline before the worker starts.
     add('QueueConsumer','AWS::Lambda::EventSourceMapping',{'FunctionName':R('Worker'),
-        'EventSourceArn':A('ScanQueue','Arn'),'BatchSize':5,'MaximumBatchingWindowInSeconds':1,
+        'EventSourceArn':A('ScanQueue','Arn'),'BatchSize':1,'MaximumBatchingWindowInSeconds':0,
         'ScalingConfig':{'MaximumConcurrency':2},'FunctionResponseTypes':['ReportBatchItemFailures'],'Enabled':True},
         'Limit real scanner work without reserving unavailable Lambda account capacity',
         ['At most two queue-driven workers; retry only failed messages.'])

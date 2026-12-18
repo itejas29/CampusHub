@@ -38,6 +38,7 @@ export interface NavItem {
   children?: NavItem[];
   /** Match nested routes as active (default true for parents). */
   end?: boolean;
+  alumniOnly?: boolean;
 }
 
 export interface NavSection {
@@ -119,11 +120,15 @@ export const NAVIGATION: NavSection[] = [
       { label: "Clubs", to: "/clubs", icon: School },
       { label: "Events", to: "/events", icon: CalendarDays },
       { label: "Calendar", to: "/calendar", icon: CalendarDays },
+      { label: "Alumni Network", to: "/alumni", icon: GraduationCap },
+      { label: "My Alumni Profile", to: "/alumni/me", icon: UserSquare2, alumniOnly: true },
+      { label: "Alumni Consent", to: "/alumni/consent", icon: BadgeCheck, alumniOnly: true },
     ],
   },
   {
     title: "Support",
     items: [
+      { label: "Student Concerns", to: "/concerns", icon: ClipboardList, roles: ["FACULTY", "HOD"] },
       // Students have a mentor and faculty have mentees; nobody else has either
       // (the registrar's and clubs office's page could only show an error).
       // A Head of Department has neither.
@@ -199,9 +204,11 @@ export function visibleSections(
   mentorsProgram: (type: string) => boolean = () => false,
   coordinates: (domain: CoordinationDomain) => boolean = () => false,
   studentSections: string[] | null = null,
+  studentStatus?: string,
 ): NavSection[] {
   const owned = new Set(roles);
   const allowed = (item: NavItem) => {
+    if (item.alumniOnly && studentStatus !== "GRADUATED") return false;
     if (item.roles && !item.roles.some((role) => owned.has(role))) return false;
     if (item.excludeRoles?.some((role) => owned.has(role))) return false;
     if (item.mentorsProgram

@@ -9,6 +9,11 @@ import { ThemeProvider } from "@/lib/theme";
 
 import { LoginPage } from "@/features/auth/LoginPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
+const AlumniDirectoryPage = lazy(() => import("@/features/alumni/AlumniPages").then(m => ({ default: m.AlumniDirectoryPage })));
+const AlumniProfilePage = lazy(() => import("@/features/alumni/AlumniPages").then(m => ({ default: m.AlumniProfilePage })));
+const ConcernsPage = lazy(() => import("@/features/concerns/ConcernPages").then(m => ({ default: m.ConcernsPage })));
+const NewConcernPage = lazy(() => import("@/features/concerns/ConcernPages").then(m => ({ default: m.NewConcernPage })));
+const ConcernDetailPage = lazy(() => import("@/features/concerns/ConcernPages").then(m => ({ default: m.ConcernDetailPage })));
 
 // Every screen except sign-in and the dashboard loads on first visit, so the
 // initial bundle carries only what the first screen needs.
@@ -93,6 +98,12 @@ export default function App() {
                 }
               >
                 <Route index element={<DashboardPage />} />
+                <Route path="alumni" element={<AlumniDirectoryPage />} />
+                <Route path="alumni/me" element={<AlumniProfilePage />} />
+                <Route path="alumni/consent" element={<AlumniProfilePage consentOnly />} />
+                <Route path="concerns" element={<RequireAccess roles={["FACULTY", "HOD"]}><ConcernsPage /></RequireAccess>} />
+                <Route path="concerns/new" element={<RequireAccess roles={["FACULTY", "HOD"]}><NewConcernPage /></RequireAccess>} />
+                <Route path="concerns/:caseId" element={<RequireAccess roles={["FACULTY", "HOD"]}><ConcernDetailPage /></RequireAccess>} />
 
                 {/* ── Academics ─────────────────────────────────────── */}
                 <Route path="academics/curriculum" element={<CurriculumPage />} />

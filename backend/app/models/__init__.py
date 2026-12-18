@@ -1,5 +1,6 @@
 """Import every model so Alembic autogenerate and mapper configuration see them."""
 from app.db.base import Base
+from app.models.alumni_conduct import AlumniProfile, StudentConcern, ConcernEvent
 from app.models.academics import (
     Course, CourseOffering, CourseSection, Curriculum, CurriculumComponent,
     ElectiveAllocation, ElectivePreference, ElectiveRegistrationWindow,

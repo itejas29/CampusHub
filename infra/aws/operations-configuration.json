@@ -26,7 +26,16 @@
     "database_memory": "below 128 MiB in 2 of 3 five-minute periods",
     "database_connections": "above 60 in 2 of 3 five-minute periods",
     "backup_age": "above 30 hours in 2 five-minute periods; missing is breaching",
-    "monitor_errors": "any Lambda error in five minutes"
+    "monitor_errors": "any Lambda error in five minutes",
+    "application_errors": "At least 3 HTTP 5xx responses in five minutes; missing is non-breaching",
+    "application_latency": "API p95 at least 3000 ms in 2 of 3 five-minute periods; insufficient samples ignored; missing non-breaching"
   },
-  "deployment_boundary": "Operational resources are independent of the application image deployment role; never grant CI account-wide administration."
+  "deployment_boundary": "Operational resources are independent of the application image deployment role; never grant CI account-wide administration.",
+  "backend_probe_path": "/ready",
+  "application_metric_filters": {
+    "log_group": "/campushub/campushub-live/api",
+    "namespace": "CampusHub/Application",
+    "Request5xx": "Count HTTP request JSON records with status >= 500",
+    "RequestDurationMs": "Extract duration_ms for /api/v1/* route templates, without user identifiers"
+  }
 }

@@ -459,9 +459,10 @@ def promote_semester(
                     title=f"Semester {_roman(from_semester)} completed — Graduated",
                     message=(
                         f"You have completed Semester {_roman(from_semester)} and your status "
-                        f"has been updated to Graduated."
+                        f"has been updated to Graduated. Set up your alumni profile and choose "
+                        f"whether to share it with juniors."
                     ),
-                    link="/academics/curriculum",
+                    link="/alumni/me",
                 )
             promoted_students.append({
                 "id": student.id,

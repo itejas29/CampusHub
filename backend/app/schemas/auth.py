@@ -30,6 +30,7 @@ class TokenPair(BaseModel):
 
 
 class StudentContext(ORMModel):
+    status: str = "ACTIVE"
     id: int
     roll_number: str
     program_id: int

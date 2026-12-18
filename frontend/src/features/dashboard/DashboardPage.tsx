@@ -16,13 +16,16 @@ const HodDashboard = lazy(() =>
   import("./HodDashboard").then((m) => ({ default: m.HodDashboard })));
 const AdminDashboard = lazy(() =>
   import("./AdminDashboard").then((m) => ({ default: m.AdminDashboard })));
+const AlumniHomePage = lazy(() =>
+  import("@/features/alumni/AlumniPages").then(m => ({ default: m.AlumniHomePage })));
 
 /** One route, four views — chosen by role rather than by separate apps. */
 export function DashboardPage() {
   const { user } = useAuth();
 
   let View: React.ComponentType;
-  if (user?.student) View = StudentDashboard;
+  if (user?.student?.status === "GRADUATED") View = AlumniHomePage;
+  else if (user?.student) View = StudentDashboard;
   else if (user?.faculty?.hod_department_id) View = HodDashboard;
   else if (user?.faculty) View = FacultyDashboard;
   else View = AdminDashboard;
